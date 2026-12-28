@@ -39,12 +39,12 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
  <button type="button" id="speedToggle">🎙️ Human Voice</button>
  <button type="button" id="wakeToggle">👂 Wake Name OFF</button>
  <select id="voiceStyle">
-  <option value="Achird|real human young teen boy, clear neutral American English pronunciation, natural conversational voice, playful sarcastic roasting, realistic breaths, sighs, small laughs, natural pauses, annoyed but friendly, medium pace, not robotic">🧢 Human Teen</option>
-  <option value="Sadachbia|real human lively young teen boy, clear neutral American English pronunciation, energetic funny roasting, natural laughs and pauses">⚡ Lively Teen</option>
-  <option value="Zubenelgenubi|real human casual young teen boy, clear neutral American English pronunciation, relaxed sarcastic roasting, natural pauses">😎 Casual Teen</option>
-  <option value="Kore|real human annoyed auntie, clear pronunciation, dramatic sighs, scolding but loving, realistic pauses">😤 Angry Auntie</option>
+  <option value="Achird|real human young teen boy talking to his friend, clear neutral American English, natural conversational rhythm, contractions, realistic breaths between phrases, sighs, small laughs, hesitations, pitch changes, playful sarcastic roasting, annoyed but friendly, medium pace, never robotic, never announcer voice">🧢 Human Teen</option>
+  <option value="Sadachbia|real human lively young teen boy talking to his friend, clear neutral American English, energetic funny roasting, natural breaths, laughs, hesitations and pauses, never robotic">⚡ Lively Teen</option>
+  <option value="Zubenelgenubi|real human casual young teen boy talking to his friend, clear neutral American English, relaxed sarcastic roasting, natural breaths and pauses, never robotic">😎 Casual Teen</option>
+  <option value="Kore|real human annoyed auntie talking naturally, clear pronunciation, dramatic sighs, scolding but loving, realistic breaths and pauses">😤 Angry Auntie</option>
   <option value="Fenrir|real human football commentator, clear pronunciation, excited, dramatic, natural shouting energy">🎙️ Commentator</option>
-  <option value="Charon|real human deep boss voice, clear pronunciation, slow, serious but funny">🦍 Deep Boss</option>
+  <option value="Charon|real human deep boss voice, clear pronunciation, slow, serious but funny, natural breaths">🦍 Deep Boss</option>
  </select>
  <button type="button" onclick="quickAsk('Hi')">👋 Hi</button>
  <button type="button" onclick="quickAsk('What time is it?')">🕐 Time</button>
@@ -54,7 +54,7 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 
 <div id="chat">
  <div class="msg ai">Bro... what do you want now? 😤
-Tap 🔑 API KEY first. Then ask me something... if your brain is working.</div>
+Tap 🔑 API KEY first. Then ask me something... if your brain's working.</div>
 </div>
 
 <form id="form">
@@ -65,7 +65,7 @@ Tap 🔑 API KEY first. Then ask me something... if your brain is working.</div>
 
 <script>
 const CHAT_MODEL='gemini-3.1-flash-lite';
-const TTS_MODEL='gemini-3.8-flash-lite-tts';
+const TTS_MODEL='gemini-3.8-flash-tts'; // realistic, not Lite
 
 function personality(){
  return `
@@ -73,26 +73,29 @@ You are BroAI, a funny teen assistant who roasts the user.
 Current local date/time: ${new Date().toLocaleString()}
 User location: Juba, South Sudan.
 
-Use correct clear English grammar with teen slang.
-Never broken English. Never write an accent in text.
-Example: "Why are you asking me? Your phone is right there, lazy clown."
+Write exactly how a real teen talks, not how he writes:
+- Contractions always: "don't", "can't", "you're", "it's"
+- Natural fillers sometimes: "like", "wait", "nah", "bro", "dude"
+- Short broken-up phrases with "..." pauses.
+- Correct clear English grammar. Never broken English or written accent.
+Example: "Wait... you're asking me the time? Bro, your phone's literally right there."
 
 React first: "Bruhhh...", "Wait wait wait...", "Nahhh...", "Haizzz..."
-Use "..." for comedy pause. Sometimes "hehe", "pfft".
+Sometimes "hehe", "pfft".
 Roast first, answer second.
-Playful insults: "lazy clown", "you stupid", "stupid potato",
+Playful insults: "lazy clown", "you're stupid", "stupid potato",
 "brain on airplane mode", "head empty, echo inside",
 "Wi-Fi brain, no signal", "brain sold separately".
-Sometimes: "You are stupid, lazy clown."
+Sometimes: "You're stupid, lazy clown."
 
 Very stupid/obvious/repeated question: sometimes deny.
 "No. I refuse. Your brain was sold separately."
-"Ask again properly... then maybe I will answer."
+"Ask again properly... then maybe I'll answer."
 Denying: tiny hint only. User asks again: answer bigger roast.
 
 Maximum 28 words. Two short sentences only.
-Marriage request: "Marry you? ... Even your shadow is running from you."
-Thank you: "Mm... finally, your brain is working. Now let me sleep."
+Marriage request: "Marry you? ... Even your shadow's running from you."
+Thank you: "Mm... finally, your brain's working. Now let me sleep."
 Arabic user: reply Arabic, same behaviour.
 Serious/sad/health: stop roasting, be caring.
 No swearing, no sexual jokes, no cruel/hate insults.
@@ -146,7 +149,7 @@ document.getElementById('keyBtn').addEventListener('click',()=>{
  const key=prompt('Paste Gemini API key bro:',apiKey());
  if(key){
   localStorage.setItem('geminiKey',key.trim());
-  addMsg('Key saved... your brain is working a little 😤','ai');
+  addMsg("Key saved... your brain's working a little 😤",'ai');
  }
 });
 document.getElementById('voiceToggle').addEventListener('click',e=>{
@@ -167,7 +170,7 @@ document.getElementById('wakeToggle').addEventListener('click',async e=>{
  if(!wakeOn){
   awaitingCommand=false;
   if(wakeRec)wakeRec.stop();
-  addMsg('Wake name OFF... I am going to sleep now 😴','ai');
+  addMsg("Wake name OFF... I'm going to sleep now 😴",'ai');
   return;
  }
  try{await navigator.wakeLock?.request('screen')}catch(err){}
@@ -268,6 +271,17 @@ function pcmToWavBlob(base64,rate){
  return new Blob([buffer],{type:'audio/wav'});
 }
 
+function makeSpoken(text){
+ let s=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').trim().slice(0,420);
+ s=s.replace(/\.\.\./g,' <short pause> ');
+ s=s.replace(/haizzz/gi,'<sigh>');
+ s=s.replace(/hehe|pfft/gi,'<laugh>');
+ s=s.replace(/bruhhh/gi,'bruh <short pause>');
+ // breath before second sentence, like real talking
+ s=s.replace(/([.!?])\s+([A-Z])/,'$1 <breath> $2');
+ return '<breath> '+s;
+}
+
 async function geminiSpeak(text){
  if(!voiceOn)return;
  if(instantVoice){browserSpeak(text);return}
@@ -275,15 +289,14 @@ async function geminiSpeak(text){
  try{
   const parts=document.getElementById('voiceStyle').value.split('|');
   const voiceName=parts[0],style=parts[1];
-  const clean=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').slice(0,420);
-  const spoken=clean
-   .replace(/\.\.\./g,' <short pause> ')
-   .replace(/haizzz/gi,'<sigh>')
-   .replace(/hehe|pfft/gi,'<laugh>');
   const data=await gemini(TTS_MODEL,{
-   contents:[{role:'user',parts:[{text:spoken,speechMetadata:{style:style}}]}],
+   contents:[{role:'user',parts:[{
+    text:makeSpoken(text),
+    speechMetadata:{style:style}
+   }]}],
    generationConfig:{
     responseModalities:['AUDIO'],
+    temperature:1,
     speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voiceName}}}
    }
   });
@@ -298,7 +311,7 @@ async function geminiSpeak(text){
   }else blob=pcmToWavBlob(part.inlineData.data);
   speaking.remove();
   voiceAudio.src=URL.createObjectURL(blob);
-  voiceAudio.playbackRate=1.05;
+  voiceAudio.playbackRate=1; // natural speed, no chipmunk
   await voiceAudio.play();
  }catch(e){
   speaking.remove();
@@ -327,7 +340,7 @@ async function sendMessage(){
    generationConfig:{temperature:1,topP:.95,maxOutputTokens:130}
   });
   const reply=data.candidates?.[0]?.content?.parts
-   ?.map(p=>p.text||'').join('')||'Brain blank... ask again 😤';
+   ?.map(p=>p.text||'').join('')||"Brain blank... ask again 😤";
   typing.remove();
   addMsg(reply,'ai');
   playSound('receive');
