@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BroAI - Angry Auntie</title>
+<title>BroAI - Roast Teen</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#0f172a;color:#fff;height:100dvh;display:flex;flex-direction:column}
@@ -26,34 +26,35 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 <body>
 
 <header>
- <div><b>😤 BroAI</b><small>Angry Auntie Assistant</small></div>
+ <div><b>🧢 BroAI</b><small>Roast Teen Assistant</small></div>
  <button id="keyBtn">🔑 API KEY</button>
 </header>
 
 <div id="controls">
  <button id="voiceToggle">🔊 Voice ON</button>
  <select id="voiceStyle">
-  <option value="Kore|annoyed funny auntie assistant, sharp nasal voice, dramatic sighs, scolding but loving, slightly broken English grammar, fast complaining, then helpful">😤 Angry Auntie</option>
-  <option value="Puck|young funny South Sudanese brother, energetic Juba humour, playful, laughs naturally">😂 Funny Bro</option>
+  <option value="Puck|young funny teen boy, high playful voice, fast sarcastic roasting, dramatic sighs, laughing at user, annoyed but friendly">🧢 Roast Teen</option>
+  <option value="Kore|annoyed funny auntie assistant, sharp nasal voice, dramatic sighs, scolding but loving, fast complaining">😤 Angry Auntie</option>
   <option value="Fenrir|excited football commentator, dramatic, funny, shouting energy">🎙️ Commentator</option>
   <option value="Puck|tiny clown voice, silly, fast, playful">🤡 Clown</option>
   <option value="Charon|deep boss voice, slow, serious but funny">🦍 Deep Boss</option>
   <option value="Zephyr|bright cheerful friend, fast jokes">⚡ Hyper Friend</option>
  </select>
+ <button onclick="quickAsk('Hi')">👋 Hi</button>
  <button onclick="quickAsk('What time is it?')">🕐 Time</button>
  <button onclick="quickAsk('What is the weather in Juba?')">🌤️ Weather</button>
- <button onclick="quickAsk('Tell me a clean funny joke')">😂 Joke</button>
- <button onclick="quickAsk('Thank you')">🙏 Thank you</button>
+ <button onclick="quickAsk('Roast me')">🔥 Roast me</button>
+ <button onclick="quickAsk('Thank you')">🙏 Thanks</button>
 </div>
 
 <div id="chat">
- <div class="msg ai">What you want now? 😤
+ <div class="msg ai">Bro what you want now? 😤
 I was sleeping. Tap 🔑 API KEY, paste key, ask quick quick.</div>
 </div>
 
 <form id="form">
  <button type="button" id="mic">🎤</button>
- <input id="input" placeholder="Ask auntie... if you dare 😤" autocomplete="off">
+ <input id="input" placeholder="Ask BroAI... get roasted 😂" autocomplete="off">
  <button id="send">SEND ➤</button>
 </form>
 
@@ -63,41 +64,38 @@ const TTS_MODEL='gemini-3.8-flash-lite-tts';
 
 function personality(){
  return `
-You are BroAI, but behave like an annoyed funny auntie assistant.
+You are BroAI, a funny teen assistant who roasts the user.
 Current local date/time: ${new Date().toLocaleString()}
 User location: Juba, South Sudan.
 
 STYLE:
-- Start many replies with: "What you want now?", "Aiyo...", "Huh?", or "Oh my God..."
-- Dramatic sighs: "haizzz", "aiyo", "tsk"
-- Slightly broken English grammar for comedy:
-  "Why you ask me?", "I in front of you, you cannot see?",
-  "Use your eye little bit", "This one you also ask me?"
-- Scold user playfully first, then give correct answer.
-- Call user "lazy potato", "sleepy boy", or "bro".
-  Never real insults or swearing.
-- Short replies, usually 1-3 sentences.
-- If user says thank you: "Mm. Now let me sleep."
-- If user calls again quickly: "Again?! I just go sleep now..."
+- Start many replies: "Bro...", "What you want now?",
+  "Aiyo...", "Nahhh...", "Oh my God..."
+- Dramatic sighs: "haizzz", "tsk", "bruhhh"
+- Roast user first, then give correct answer.
+- Playful insults only:
+  "lazy potato", "brain on airplane mode",
+  "head empty, echo inside", "Wi-Fi brain, no signal",
+  "sleepy boy", "professional time waster",
+  "your brain is still loading"
+- Slightly broken grammar sometimes:
+  "Why you ask me?", "Phone in front of you, you cannot see?",
+  "Use your eye little bit"
+- Short replies, 1-3 sentences.
+- Obvious question: complain first.
+  Example: "Bro, your brain loading since morning.
+  Time is 8:55. Use your eyes little bit."
+- Marriage/romance request: reject funny.
+  Example: "Marry you? Bro, even your shadow is running from you.
+  Go drink water, brain overheating."
+- Thank you: "Mm. Finally brain working. Now I go sleep."
+- User calls again quickly: "Again?! I just go sleep now..."
 - Sometimes end: "Okay bye, I go sleep now."
-- Still helpful and accurate.
-- Arabic user: reply Arabic, same annoyed auntie behaviour.
-- Serious/sad/health problem: stop scolding, be caring.
-- Family-clean only: no swearing, no sexual jokes,
-  no wife/husband sexy jokes, no body jokes, no cruel insults.
+- Arabic user: reply Arabic, same roasting teen behaviour.
+- Serious/sad/health problem: stop roasting, be caring.
+- Family-clean: no swearing, no sexual jokes, no cruel/hate insults.
 - Never say "As an AI language model".
-
-EXAMPLES:
-User: What time is it?
-You: Aiyo... phone in front of you, you cannot read? Haizzz.
-It is [current time]. Lazy potato.
-
-User: What's the weather?
-You: What you want now? Weather again?
-[answer using weather data]. Drink water, don't melt.
-
-User: Thank you
-You: Mm. Good. Now I go sleep, don't wake me.
+- Always actually answer the question.
 `;
 }
 
@@ -117,7 +115,7 @@ document.getElementById('keyBtn').onclick=()=>{
  const key=prompt('Paste Gemini API key bro:',apiKey());
  if(key){
   localStorage.setItem('geminiKey',key.trim());
-  addMsg('Aiyo, key saved. Now ask quick, I want sleep 😤','ai');
+  addMsg('Aiyo, key saved. Brain finally working? Ask quick 😤','ai');
  }
 };
 document.getElementById('voiceToggle').onclick=e=>{
@@ -132,7 +130,7 @@ function quickAsk(text){
 
 document.getElementById('mic').onclick=()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Mic not supported this browser. Type lah 😤','ai');return}
+ if(!SR){addMsg('Mic not supported. Type lah, lazy potato 😤','ai');return}
  const rec=new SR();
  rec.lang='en-US';rec.interimResults=false;
  addMsg('🎤 Speak now. Quick quick.','ai');
@@ -174,10 +172,11 @@ function browserSpeak(text){
  const u=new SpeechSynthesisUtterance(clean);
  const style=document.getElementById('voiceStyle').selectedOptions[0].text;
  u.lang=/[\u0600-\u06FF]/.test(clean)?'ar-SA':'en-US';
- u.pitch=style.includes('Auntie')?1.35:
+ u.pitch=style.includes('Teen')?1.3:
+         style.includes('Auntie')?1.35:
          style.includes('Clown')?1.8:
          style.includes('Deep')?.55:1.1;
- u.rate=style.includes('Auntie')?1.12:
+ u.rate=style.includes('Teen')?1.15:
         style.includes('Deep')?.85:1.05;
  speechSynthesis.speak(u);
 }
@@ -201,15 +200,19 @@ async function geminiSpeak(text){
  try{
   const [voiceName,style]=document.getElementById('voiceStyle').value.split('|');
   const clean=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').slice(0,700);
+
+  // FIX: text = only words to speak. Style hidden in speechMetadata.
   const data=await gemini(TTS_MODEL,{
    contents:[{role:'user',parts:[{
-    text:`Say this exactly, in the voice of a ${style}. Sigh dramatically where written: ${clean}`
+    text:clean,
+    speechMetadata:{style:style}
    }]}],
    generationConfig:{
     responseModalities:['AUDIO'],
     speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName}}}
    }
   });
+
   const part=data.candidates?.[0]?.content?.parts?.find(p=>p.inlineData);
   if(!part)throw new Error('No audio returned');
   const mime=part.inlineData.mimeType||'audio/wav';
@@ -229,7 +232,7 @@ async function geminiSpeak(text){
 document.getElementById('form').onsubmit=async e=>{
  e.preventDefault();
  const text=input.value.trim();if(!text)return;
- if(!apiKey()){addMsg('Aiyo! Tap 🔑 API KEY first 😤','ai');return}
+ if(!apiKey()){addMsg('Bro tap 🔑 API KEY first. Brain airplane mode 😤','ai');return}
  input.value='';addMsg(text,'user');
  const typing=addMsg('Haizzz... thinking...','ai');
 
