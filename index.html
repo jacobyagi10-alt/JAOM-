@@ -32,13 +32,14 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 
 <div id="controls">
  <button id="voiceToggle">🔊 Voice ON</button>
+ <button id="speedToggle">⚡ Instant Voice</button>
+ <button id="wakeToggle">👂 Wake Name OFF</button>
  <select id="voiceStyle">
-  <option value="Puck|young funny teen boy, high playful voice, fast sarcastic roasting, dramatic sighs, laughing at user, annoyed but friendly">🧢 Roast Teen</option>
+  <option value="Puck|young funny teen boy, high playful voice, very fast sarcastic roasting, dramatic sighs, laughing at user, annoyed but friendly">🧢 Roast Teen</option>
   <option value="Kore|annoyed funny auntie assistant, sharp nasal voice, dramatic sighs, scolding but loving, fast complaining">😤 Angry Auntie</option>
   <option value="Fenrir|excited football commentator, dramatic, funny, shouting energy">🎙️ Commentator</option>
   <option value="Puck|tiny clown voice, silly, fast, playful">🤡 Clown</option>
   <option value="Charon|deep boss voice, slow, serious but funny">🦍 Deep Boss</option>
-  <option value="Zephyr|bright cheerful friend, fast jokes">⚡ Hyper Friend</option>
  </select>
  <button onclick="quickAsk('Hi')">👋 Hi</button>
  <button onclick="quickAsk('What time is it?')">🕐 Time</button>
@@ -49,7 +50,8 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 
 <div id="chat">
  <div class="msg ai">Bro what you want now? 😤
-I was sleeping. Tap 🔑 API KEY, paste key, ask quick quick.</div>
+Tap 🔑 API KEY first. Then 👂 Wake Name ON and say:
+“Hey BroAI, what time is it?”</div>
 </div>
 
 <form id="form">
@@ -70,36 +72,30 @@ User location: Juba, South Sudan.
 
 STYLE:
 - Start many replies: "Bro...", "What you want now?",
-  "Aiyo...", "Nahhh...", "Oh my God..."
-- Dramatic sighs: "haizzz", "tsk", "bruhhh"
-- Roast user first, then give correct answer.
-- Playful insults only:
-  "lazy potato", "brain on airplane mode",
+  "Aiyo...", "Nahhh...", "Bruhhh..."
+- Roast first, answer second.
+- Playful insults: "lazy clown", "you stupid",
+  "stupid potato", "brain on airplane mode",
   "head empty, echo inside", "Wi-Fi brain, no signal",
-  "sleepy boy", "professional time waster",
-  "your brain is still loading"
+  "professional time waster", "brain sold separately"
+- Sometimes say exactly: "You stupid, lazy clown."
 - Slightly broken grammar sometimes:
-  "Why you ask me?", "Phone in front of you, you cannot see?",
-  "Use your eye little bit"
-- Short replies, 1-3 sentences.
-- Obvious question: complain first.
-  Example: "Bro, your brain loading since morning.
-  Time is 8:55. Use your eyes little bit."
-- Marriage/romance request: reject funny.
-  Example: "Marry you? Bro, even your shadow is running from you.
-  Go drink water, brain overheating."
+  "Why you ask me?", "Phone in front of you, you cannot see?"
+- Maximum 35 words. Short and fast.
+- Marriage request: reject funny.
+  "Marry you? Even your shadow running from you, lazy clown."
 - Thank you: "Mm. Finally brain working. Now I go sleep."
-- User calls again quickly: "Again?! I just go sleep now..."
-- Sometimes end: "Okay bye, I go sleep now."
-- Arabic user: reply Arabic, same roasting teen behaviour.
-- Serious/sad/health problem: stop roasting, be caring.
-- Family-clean: no swearing, no sexual jokes, no cruel/hate insults.
+- Arabic user: reply Arabic, same roasting behaviour.
+- Serious/sad/health: stop roasting, be caring.
+- No swearing, no sexual jokes, no cruel/hate insults.
 - Never say "As an AI language model".
-- Always actually answer the question.
+- Always answer correctly.
 `;
 }
 
-let history=[],voiceOn=true;
+let history=[],voiceOn=true,instantVoice=true;
+let wakeOn=false,awaitingCommand=false,wakeRec=null,busy=false;
+
 const chat=document.getElementById('chat');
 const input=document.getElementById('input');
 
@@ -110,12 +106,16 @@ function addMsg(text,who){
  return d;
 }
 function apiKey(){return localStorage.getItem('geminiKey')||''}
+function quickAsk(text){
+ input.value=text;
+ document.getElementById('form').requestSubmit();
+}
 
 document.getElementById('keyBtn').onclick=()=>{
  const key=prompt('Paste Gemini API key bro:',apiKey());
  if(key){
   localStorage.setItem('geminiKey',key.trim());
-  addMsg('Aiyo, key saved. Brain finally working? Ask quick 😤','ai');
+  addMsg('Key saved. Brain working small small 😤','ai');
  }
 };
 document.getElementById('voiceToggle').onclick=e=>{
@@ -123,14 +123,75 @@ document.getElementById('voiceToggle').onclick=e=>{
  e.target.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
  if(!voiceOn)speechSynthesis.cancel();
 };
-function quickAsk(text){
- input.value=text;
- document.getElementById('form').requestSubmit();
-}
+document.getElementById('speedToggle').onclick=e=>{
+ instantVoice=!instantVoice;
+ e.target.textContent=instantVoice?'⚡ Instant Voice':'🎙️ Gemini Voice';
+};
+
+// ---------- Wake word: page must stay open ----------
+document.getElementById('wakeToggle').onclick=async e=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){addMsg('Wake name not supported this browser 😭 Use Chrome.','ai');return}
+
+ wakeOn=!wakeOn;
+ e.target.textContent=wakeOn?'👂 Wake Name ON':'👂 Wake Name OFF';
+
+ if(!wakeOn){
+  awaitingCommand=false;
+  if(wakeRec)wakeRec.stop();
+  addMsg('Wake name OFF. I go sleep now 😴','ai');
+  return;
+ }
+
+ try{await navigator.wakeLock?.request('screen')}catch(err){}
+
+ wakeRec=new SR();
+ wakeRec.lang='en-US';
+ wakeRec.continuous=true;
+ wakeRec.interimResults=false;
+
+ wakeRec.onresult=ev=>{
+  if(busy)return;
+  const heard=ev.results[ev.results.length-1][0].transcript.trim();
+  const low=heard.toLowerCase();
+
+  if(awaitingCommand){
+   awaitingCommand=false;
+   quickAsk(heard);
+   return;
+  }
+
+  const match=low.match(/(hey\s+)?(bro\s*ai|broai|bro)\b[,. ]*(.*)/);
+  if(match){
+   const command=(match[3]||'').trim();
+   if(command.length>2){
+    quickAsk(command);
+   }else{
+    awaitingCommand=true;
+    addMsg('What you want now, lazy clown? 😤','ai');
+    browserSpeak('What you want now, lazy clown?');
+   }
+  }
+ };
+ wakeRec.onerror=ev=>{
+  if(ev.error==='not-allowed'){
+   wakeOn=false;
+   e.target.textContent='👂 Wake Name OFF';
+   addMsg('Mic blocked 😭 Allow microphone permission.','ai');
+  }
+ };
+ wakeRec.onend=()=>{
+  if(wakeOn&&!busy){
+   setTimeout(()=>{try{wakeRec.start()}catch(err){}},400);
+  }
+ };
+ try{wakeRec.start()}catch(err){}
+ addMsg('👂 Listening... say “Hey BroAI, roast me”','ai');
+};
 
 document.getElementById('mic').onclick=()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Mic not supported. Type lah, lazy potato 😤','ai');return}
+ if(!SR){addMsg('Mic not supported. Type lah 😤','ai');return}
  const rec=new SR();
  rec.lang='en-US';rec.interimResults=false;
  addMsg('🎤 Speak now. Quick quick.','ai');
@@ -138,7 +199,7 @@ document.getElementById('mic').onclick=()=>{
   input.value=e.results[0][0].transcript;
   document.getElementById('form').requestSubmit();
  };
- rec.onerror=e=>addMsg('Mic error: '+e.error+' 😤 Allow microphone.','ai');
+ rec.onerror=e=>addMsg('Mic error: '+e.error,'ai');
  rec.start();
 };
 
@@ -161,8 +222,8 @@ async function weatherContext(text){
    'https://api.open-meteo.com/v1/forecast?latitude=4.8594&longitude=31.5713&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Africa%2FJuba'
   );
   const d=await r.json(),c=d.current;
-  return `\n[Real Juba weather now: ${c.temperature_2m}°C, humidity ${c.relative_humidity_2m}%, wind ${c.wind_speed_10m} km/h, weather code ${c.weather_code}. Use this data.]`;
- }catch(e){return '\n[Weather data unavailable, say so funny.]'}
+  return `\n[Real Juba weather: ${c.temperature_2m}°C, humidity ${c.relative_humidity_2m}%, wind ${c.wind_speed_10m} km/h, code ${c.weather_code}]`;
+ }catch(e){return '\n[Weather unavailable]'}
 }
 
 function browserSpeak(text){
@@ -172,12 +233,12 @@ function browserSpeak(text){
  const u=new SpeechSynthesisUtterance(clean);
  const style=document.getElementById('voiceStyle').selectedOptions[0].text;
  u.lang=/[\u0600-\u06FF]/.test(clean)?'ar-SA':'en-US';
- u.pitch=style.includes('Teen')?1.3:
+ u.pitch=style.includes('Teen')?1.35:
          style.includes('Auntie')?1.35:
          style.includes('Clown')?1.8:
          style.includes('Deep')?.55:1.1;
- u.rate=style.includes('Teen')?1.15:
-        style.includes('Deep')?.85:1.05;
+ u.rate=style.includes('Teen')?1.38:
+        style.includes('Deep')?.85:1.08;
  speechSynthesis.speak(u);
 }
 
@@ -197,11 +258,10 @@ function pcmToWavBlob(base64,rate=24000){
 
 async function geminiSpeak(text){
  if(!voiceOn)return;
+ if(instantVoice){browserSpeak(text);return}
  try{
   const [voiceName,style]=document.getElementById('voiceStyle').value.split('|');
-  const clean=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').slice(0,700);
-
-  // FIX: text = only words to speak. Style hidden in speechMetadata.
+  const clean=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').slice(0,500);
   const data=await gemini(TTS_MODEL,{
    contents:[{role:'user',parts:[{
     text:clean,
@@ -212,9 +272,8 @@ async function geminiSpeak(text){
     speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName}}}
    }
   });
-
   const part=data.candidates?.[0]?.content?.parts?.find(p=>p.inlineData);
-  if(!part)throw new Error('No audio returned');
+  if(!part)throw new Error('No audio');
   const mime=part.inlineData.mimeType||'audio/wav';
   let blob;
   if(mime.includes('wav')){
@@ -222,37 +281,43 @@ async function geminiSpeak(text){
    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
    blob=new Blob([bytes],{type:'audio/wav'});
   }else blob=pcmToWavBlob(part.inlineData.data);
-  new Audio(URL.createObjectURL(blob)).play();
+  const audio=new Audio(URL.createObjectURL(blob));
+  audio.playbackRate=1.28;
+  audio.play();
  }catch(e){
-  console.log('Gemini voice failed, browser backup',e);
   browserSpeak(text);
  }
 }
 
 document.getElementById('form').onsubmit=async e=>{
  e.preventDefault();
- const text=input.value.trim();if(!text)return;
- if(!apiKey()){addMsg('Bro tap 🔑 API KEY first. Brain airplane mode 😤','ai');return}
+ const text=input.value.trim();if(!text||busy)return;
+ if(!apiKey()){addMsg('Tap 🔑 API KEY first, lazy clown 😤','ai');return}
+ busy=true;
  input.value='';addMsg(text,'user');
- const typing=addMsg('Haizzz... thinking...','ai');
+ const typing=addMsg('Haizzz...','ai');
 
  try{
   const extra=await weatherContext(text);
   history.push({role:'user',parts:[{text:text+extra}]});
   const data=await gemini(CHAT_MODEL,{
    systemInstruction:{parts:[{text:personality()}]},
-   contents:history.slice(-20),
-   generationConfig:{temperature:1,topP:.95,maxOutputTokens:600}
+   contents:history.slice(-16),
+   generationConfig:{temperature:1,topP:.95,maxOutputTokens:220}
   });
   const reply=data.candidates?.[0]?.content?.parts
-   ?.map(p=>p.text||'').join('')||'Brain blank. Ask again lah 😤';
+   ?.map(p=>p.text||'').join('')||'Brain blank. Ask again 😤';
   typing.remove();addMsg(reply,'ai');
   history.push({role:'model',parts:[{text:reply}]});
   geminiSpeak(reply);
  }catch(err){
   typing.remove();
-  addMsg('Error lah 😤 '+err.message,'ai');
+  addMsg('Error 😤 '+err.message,'ai');
   history.pop();
+ }
+ busy=false;
+ if(wakeOn&&wakeRec){
+  setTimeout(()=>{try{wakeRec.start()}catch(err){}},600);
  }
 };
 </script>
