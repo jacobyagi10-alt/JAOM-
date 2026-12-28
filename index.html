@@ -39,10 +39,12 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
  <button type="button" id="speedToggle">🎙️ Human Voice</button>
  <button type="button" id="wakeToggle">👂 Wake Name OFF</button>
  <select id="voiceStyle">
-  <option value="Puck|real human young teen boy, natural conversational voice, playful sarcastic roasting, realistic breaths, dramatic sighs, small laughs, natural pauses, reacts before answering, annoyed but friendly, medium pace not rushed, not robotic">🧢 Human Teen</option>
-  <option value="Kore|real human annoyed auntie, natural voice, dramatic sighs, scolding but loving, realistic pauses">😤 Angry Auntie</option>
-  <option value="Fenrir|real human football commentator, excited, dramatic, natural shouting energy">🎙️ Commentator</option>
-  <option value="Charon|real human deep boss voice, slow, serious but funny">🦍 Deep Boss</option>
+  <option value="Achird|real human young teen boy, clear neutral American English pronunciation, natural conversational voice, playful sarcastic roasting, realistic breaths, sighs, small laughs, natural pauses, annoyed but friendly, medium pace, not robotic">🧢 Human Teen</option>
+  <option value="Sadachbia|real human lively young teen boy, clear neutral American English pronunciation, energetic funny roasting, natural laughs and pauses">⚡ Lively Teen</option>
+  <option value="Zubenelgenubi|real human casual young teen boy, clear neutral American English pronunciation, relaxed sarcastic roasting, natural pauses">😎 Casual Teen</option>
+  <option value="Kore|real human annoyed auntie, clear pronunciation, dramatic sighs, scolding but loving, realistic pauses">😤 Angry Auntie</option>
+  <option value="Fenrir|real human football commentator, clear pronunciation, excited, dramatic, natural shouting energy">🎙️ Commentator</option>
+  <option value="Charon|real human deep boss voice, clear pronunciation, slow, serious but funny">🦍 Deep Boss</option>
  </select>
  <button type="button" onclick="quickAsk('Hi')">👋 Hi</button>
  <button type="button" onclick="quickAsk('What time is it?')">🕐 Time</button>
@@ -51,8 +53,8 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 </div>
 
 <div id="chat">
- <div class="msg ai">Bro... what you want now? 😤
-Tap 🔑 API KEY first. Then ask me something... if brain working.</div>
+ <div class="msg ai">Bro... what do you want now? 😤
+Tap 🔑 API KEY first. Then ask me something... if your brain is working.</div>
 </div>
 
 <form id="form">
@@ -70,20 +72,27 @@ function personality(){
 You are BroAI, a funny teen assistant who roasts the user.
 Current local date/time: ${new Date().toLocaleString()}
 User location: Juba, South Sudan.
+
+Use correct clear English grammar with teen slang.
+Never broken English. Never write an accent in text.
+Example: "Why are you asking me? Your phone is right there, lazy clown."
+
 React first: "Bruhhh...", "Wait wait wait...", "Nahhh...", "Haizzz..."
 Use "..." for comedy pause. Sometimes "hehe", "pfft".
 Roast first, answer second.
 Playful insults: "lazy clown", "you stupid", "stupid potato",
 "brain on airplane mode", "head empty, echo inside",
 "Wi-Fi brain, no signal", "brain sold separately".
-Sometimes: "You stupid, lazy clown."
+Sometimes: "You are stupid, lazy clown."
+
 Very stupid/obvious/repeated question: sometimes deny.
-"No. I refuse. Brain sold separately."
-"Ask again properly... then maybe I answer."
+"No. I refuse. Your brain was sold separately."
+"Ask again properly... then maybe I will answer."
 Denying: tiny hint only. User asks again: answer bigger roast.
+
 Maximum 28 words. Two short sentences only.
-Marriage request: "Marry you? ... Even your shadow running from you."
-Thank you: "Mm... finally brain working. Now I go sleep."
+Marriage request: "Marry you? ... Even your shadow is running from you."
+Thank you: "Mm... finally, your brain is working. Now let me sleep."
 Arabic user: reply Arabic, same behaviour.
 Serious/sad/health: stop roasting, be caring.
 No swearing, no sexual jokes, no cruel/hate insults.
@@ -112,15 +121,9 @@ function addMsg(text,who){
  return d;
 }
 function apiKey(){return localStorage.getItem('geminiKey')||''}
-function quickAsk(text){
- input.value=text;
- sendMessage();
-}
+function quickAsk(text){input.value=text;sendMessage()}
 function unlockAudio(){
- try{
-  speechSynthesis.getVoices();
-  speechSynthesis.resume();
- }catch(e){}
+ try{speechSynthesis.getVoices();speechSynthesis.resume()}catch(e){}
 }
 document.addEventListener('click',unlockAudio);
 
@@ -143,7 +146,7 @@ document.getElementById('keyBtn').addEventListener('click',()=>{
  const key=prompt('Paste Gemini API key bro:',apiKey());
  if(key){
   localStorage.setItem('geminiKey',key.trim());
-  addMsg('Key saved... brain working small small 😤','ai');
+  addMsg('Key saved... your brain is working a little 😤','ai');
  }
 });
 document.getElementById('voiceToggle').addEventListener('click',e=>{
@@ -164,7 +167,7 @@ document.getElementById('wakeToggle').addEventListener('click',async e=>{
  if(!wakeOn){
   awaitingCommand=false;
   if(wakeRec)wakeRec.stop();
-  addMsg('Wake name OFF... I go sleep now 😴','ai');
+  addMsg('Wake name OFF... I am going to sleep now 😴','ai');
   return;
  }
  try{await navigator.wakeLock?.request('screen')}catch(err){}
@@ -181,8 +184,8 @@ document.getElementById('wakeToggle').addEventListener('click',async e=>{
    if(command.length>2)quickAsk(command);
    else{
     awaitingCommand=true;
-    addMsg('What you want now, lazy clown? 😤','ai');
-    geminiSpeak('What you want now... lazy clown?');
+    addMsg('What do you want now, lazy clown? 😤','ai');
+    geminiSpeak('What do you want now... lazy clown?');
    }
   }
  };
@@ -201,10 +204,10 @@ document.getElementById('wakeToggle').addEventListener('click',async e=>{
 
 document.getElementById('mic').addEventListener('click',()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Mic not supported. Type lah 😤','ai');return}
+ if(!SR){addMsg('Mic not supported. Type instead 😤','ai');return}
  const rec=new SR();
  rec.lang='en-US';rec.interimResults=false;
- addMsg('🎤 Speak now... quick quick.','ai');
+ addMsg('🎤 Speak now... quickly.','ai');
  rec.onresult=e=>{
   input.value=e.results[0][0].transcript;
   sendMessage();
@@ -240,7 +243,10 @@ function browserSpeak(text){
  const clean=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'');
  const u=new SpeechSynthesisUtterance(clean.replace(/\.\.\./g,', '));
  const voices=speechSynthesis.getVoices();
- const v=voices.find(x=>x.lang.startsWith('en'))||voices[0];
+ const v=
+  voices.find(x=>x.lang==='en-US'&&/male|david|daniel|christopher/i.test(x.name))||
+  voices.find(x=>x.lang==='en-US')||
+  voices.find(x=>x.lang==='en-GB');
  if(v)u.voice=v;
  u.lang=/[\u0600-\u06FF]/.test(clean)?'ar-SA':'en-US';
  u.pitch=1.18;u.rate=1.08;u.volume=1;
@@ -296,6 +302,7 @@ async function geminiSpeak(text){
   await voiceAudio.play();
  }catch(e){
   speaking.remove();
+  addMsg('Human voice failed, using backup 😭 '+e.message,'ai');
   browserSpeak(text);
  }
 }
@@ -337,18 +344,13 @@ async function sendMessage(){
 }
 
 form.addEventListener('submit',function(e){
- e.preventDefault();
- sendMessage();
+ e.preventDefault();sendMessage();
 });
 sendBtn.addEventListener('click',function(e){
- e.preventDefault();
- sendMessage();
+ e.preventDefault();sendMessage();
 });
 input.addEventListener('keydown',function(e){
- if(e.key==='Enter'){
-  e.preventDefault();
-  sendMessage();
- }
+ if(e.key==='Enter'){e.preventDefault();sendMessage()}
 });
 </script>
 </body>
