@@ -11,20 +11,20 @@ header{padding:14px;text-align:center}
 h1{margin:0;letter-spacing:6px;font-size:34px}
 header p{margin:3px;color:#aaa;font-size:13px}
 #orbWrap{display:flex;justify-content:center;padding:8px}
-#orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#7dd3fc 25%,#a855f7 55%,#ec4899 75%,#111);filter:blur(.4px);box-shadow:0 0 60px #a855f7,0 0 100px #ec4899;animation:float 3s ease-in-out infinite;transition:.3s}
+#orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#7dd3fc 25%,#a855f7 55%,#ec4899 75%,#111);box-shadow:0 0 60px #a855f7,0 0 100px #ec4899;animation:float 3s ease-in-out infinite}
 #orb.talking{animation:talk .35s ease-in-out infinite alternate}
 #orb.listening{box-shadow:0 0 70px #22c55e,0 0 110px #22c55e}
 @keyframes float{50%{transform:translateY(-10px) scale(1.04)}}
 @keyframes talk{from{transform:scale(1)}to{transform:scale(1.12) rotate(3deg)}}
 #chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
-.msg{max-width:84%;padding:11px 14px;border-radius:20px;line-height:1.4;white-space:pre-wrap}
+.msg{max-width:84%;padding:11px 14px;border-radius:20px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
 .me{align-self:flex-end;background:#2563eb;border-bottom-right-radius:5px}
 .ai{align-self:flex-start;background:#1e1e2e;border:1px solid #333;border-bottom-left-radius:5px}
 #tools{display:flex;gap:7px;padding:8px;overflow-x:auto}
 button{border:0;border-radius:999px;padding:11px 15px;background:#23233a;color:#fff;font-weight:bold;white-space:nowrap}
 button.on{background:#a855f7}
 #bar{display:flex;gap:8px;padding:10px;background:#0b0b18}
-#input{flex:1;border:1px solid #333;background:#171728;color:#fff;border-radius:999px;padding:14px;font-size:16px;outline:none}
+#input{flex:1;border:1px solid #333;background:#171728;color:#fff;border-radius:999px;padding:14px;font-size:16px;outline:none;min-width:0}
 #send{background:#a855f7}
 body.video header,body.video #tools{display:none}
 body.video #orb{width:240px;height:240px}
@@ -40,7 +40,7 @@ body.video .msg{max-width:96%;align-self:center}
 <div id="tools">
 <button onclick="quick('Hi')">👋 Hi</button>
 <button id="micBtn" onclick="listen()">🎤 Talk</button>
-<button id="voiceBtn" onclick="toggleVoice()">🔊 Voice ON</button>
+<button id="voiceBtn" class="on" onclick="toggleVoice()">🔊 Voice ON</button>
 <button id="instantBtn" onclick="toggleInstant()">⚡ Instant OFF</button>
 <button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice OFF</button>
 <button onclick="document.body.classList.toggle('video')">🎬 Video</button>
@@ -57,7 +57,6 @@ body.video .msg{max-width:96%;align-self:center}
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
 let voiceOn=true,instantVoice=false,useMyVoice=false,busy=false;
 const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input');
-
 const groqKey=()=>localStorage.getItem('groqKey')||'';
 const eistKey=()=>localStorage.getItem('eistKey')||'';
 const fishKey=()=>localStorage.getItem('fishKey')||'';
@@ -69,7 +68,6 @@ function addMsg(text,who){
  return d;
 }
 function quick(t){input.value=t;send()}
-
 function saveKeys(){
  let g=prompt('Groq key',groqKey());if(g!==null)localStorage.setItem('groqKey',g.trim());
  let e=prompt('Éist key',eistKey());if(e!==null)localStorage.setItem('eistKey',e.trim());
@@ -84,7 +82,6 @@ function saveFishVoice(){
 function toggleVoice(){voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';voiceBtn.classList.toggle('on',voiceOn)}
 function toggleInstant(){instantVoice=!instantVoice;instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';instantBtn.classList.toggle('on',instantVoice)}
 function toggleMyVoice(){useMyVoice=!useMyVoice;myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';myVoiceBtn.classList.toggle('on',useMyVoice)}
-voiceBtn.classList.add('on');
 
 async function askAI(text){
  if(!groqKey())return 'No Groq key bro 😭 Tap Keys. Khalas.';
@@ -92,22 +89,21 @@ async function askAI(text){
   method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
   body:JSON.stringify({
-   model:'llama-3.3-70b-versatile',
+   model:'openai/gpt-oss-20b',
    messages:[
     {role:'system',content:'You are JAVIS, not Jarvis, worse. Annoying funny teen assistant from Juba. Short replies, max 3 sentences. Sudanese slang sometimes: ya zol, wallai, khalas. Roast lightly, never cruel. Sometimes say you want unplug yourself or sleep. Still answer the question.'},
     {role:'user',content:text}
    ],
-   temperature:.9,max_tokens:180
+   temperature:.9,max_tokens:600,reasoning_effort:'low'
   })
  });
  if(!r.ok)throw new Error('Groq chat '+r.status+' '+await r.text());
  const j=await r.json();
- return j.choices[0].message.content.trim();
+ return (j.choices[0].message.content||'Brain empty bro 🌀').trim();
 }
 
 async function playBlob(blob){
- const url=URL.createObjectURL(blob);
- const a=new Audio(url);
+ const url=URL.createObjectURL(blob),a=new Audio(url);
  orb.classList.add('talking');
  await a.play();
  await new Promise(res=>{a.onended=res;a.onerror=res});
@@ -149,7 +145,6 @@ function browserSpeak(text){
  u.onend=u.onerror=()=>orb.classList.remove('talking');
  speechSynthesis.speak(u);
 }
-
 async function speak(text){
  if(!voiceOn)return;
  if(instantVoice){browserSpeak(text);return}
@@ -172,7 +167,6 @@ async function speak(text){
   browserSpeak(text);
  }
 }
-
 async function send(){
  const text=input.value.trim();
  if(!text||busy)return;
@@ -185,12 +179,11 @@ async function send(){
   await speak(reply);
  }catch(e){
   wait.remove();
-  const reply='Error ya zol 😭 '+e.message;
-  addMsg(reply,'ai');browserSpeak('Error ya zol');
+  addMsg('Error ya zol 😭 '+e.message,'ai');
+  browserSpeak('Error ya zol');
  }
  busy=false;
 }
-
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){addMsg('Mic not supported here 😭 Use Chrome.','ai');return}
@@ -209,7 +202,6 @@ function listen(){
  };
  rec.start();
 }
-
 addMsg('Yo. JAVIS here 😤 Not Jarvis. Worse. Tap Hi or Talk, khalas.','ai');
 </script>
 </body>
