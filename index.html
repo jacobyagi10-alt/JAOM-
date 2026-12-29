@@ -63,7 +63,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v103</div>
+<div class="status"><span class="dot"></span>Online · v104</div>
 </header>
 <p class="sub">Not Jarvis. Worse.</p>
 <div class="videoBrand">JAVIS</div>
@@ -80,7 +80,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <button class="micBtn" onclick="listen()">🎤 Talk</button>
 <button class="recBtn" onclick="toggleRecord()">🔴 Record</button>
 <button id="voiceBtn" class="on" onclick="toggleVoice()">🔊 Voice ON</button>
-<button id="instantBtn" class="on" onclick="toggleInstant()">⚡ Instant ON</button>
+<button id="instantBtn" onclick="toggleInstant()">⚡ Instant OFF</button>
 <button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice OFF</button>
 <button id="cloneBtn" onclick="cloneMyVoice()">🎙️ Clone My Voice</button>
 <button onclick="toggleVideo()">🎬 Video</button>
@@ -95,15 +95,16 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 
 <script>
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
-let voiceOn=true,instantVoice=true,useMyVoice=false,busy=false,history=[];
+let voiceOn=true,instantVoice=false,useMyVoice=false,busy=false,history=[];
 let screenRec=null,screenChunks=[],recCanvas=null,recCtx=null,recDraw=null,micStream=null;
 let cloneRec=null,cloneChunks=[],cloneTimer=null,audioCtx=null,audioDest=null;
+let playChain=Promise.resolve(),currentAudio=null;
 const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input'),caption=document.getElementById('caption');
 const groqKey=()=>localStorage.getItem('groqKey')||'';
 const eistKey=()=>localStorage.getItem('eistKey')||'';
 const fishKey=()=>localStorage.getItem('fishKey')||'';
 speechSynthesis.getVoices();
-document.addEventListener('touchstart',()=>{ensureAudio()},{once:true});
+document.addEventListener('touchstart',()=>ensureAudio(),{once:true});
 
 function addMsg(text,who){
  const d=document.createElement('div');
@@ -125,8 +126,17 @@ function saveKey(name,label){
  let v=prompt(label,localStorage.getItem(name)||'');
  if(v!==null){localStorage.setItem(name,v.trim());addMsg(label+' saved. Finally, stupid.','ai')}
 }
-function toggleVoice(){voiceOn=!voiceOn;if(!voiceOn)speechSynthesis.cancel();voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';voiceBtn.classList.toggle('on',voiceOn)}
-function toggleInstant(){instantVoice=!instantVoice;instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';instantBtn.classList.toggle('on',instantVoice)}
+function toggleVoice(){
+ voiceOn=!voiceOn;
+ if(!voiceOn){speechSynthesis.cancel();if(currentAudio)currentAudio.pause()}
+ voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
+ voiceBtn.classList.toggle('on',voiceOn);
+}
+function toggleInstant(){
+ instantVoice=!instantVoice;
+ instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';
+ instantBtn.classList.toggle('on',instantVoice);
+}
 function toggleMyVoice(){
  useMyVoice=!useMyVoice;
  if(useMyVoice&&!localStorage.getItem('fishVoiceId'))addMsg('No clone yet stupid. Tap Clone My Voice.','ai');
@@ -144,27 +154,58 @@ function localReply(text){
  return null;
 }
 function systemPrompt(){
- return 'You are JAVIS, not Jarvis, worse. Rude sleepy Siri, hates waking up. Roast user every reply, call him stupid often. Start: Ugh, Oh my God, What you want. Argue first, answer second. Complain about sleep. Never customer service. Max 16 words, 2 short sentences. Time: '+new Date().toLocaleString();
+ return 'You are JAVIS, not Jarvis, worse. Rude sleepy Siri, hates waking up. Roast user every reply, call him stupid often. First sentence very short, like Ugh stupid. Then answer. Never customer service. Max 16 words, 2 short sentences. Time: '+new Date().toLocaleString();
 }
-async function askAI(text){
- const local=localReply(text);if(local)return local;
- if(!groqKey())return 'No Groq key stupid.';
- const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
-  method:'POST',
-  headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
-  body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'system',content:systemPrompt()},...history.slice(-2),{role:'user',content:text}],temperature:.95,max_tokens:180,reasoning_effort:'low'})
+
+/* HUMAN VOICE: fetch starts instantly, playback queued in order */
+async function fetchHumanBlob(text){
+ let errors=[];
+ if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
+  try{
+   const r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey()},body:JSON.stringify({text:text,reference_id:localStorage.getItem('fishVoiceId'),format:'mp3',latency:'balanced'})});
+   if(!r.ok)throw new Error(await r.text());
+   return await r.blob();
+  }catch(e){errors.push('Fish: '+e.message)}
+ }
+ if(groqKey()){
+  try{
+   const r=await fetch('https://api.groq.com/openai/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},body:JSON.stringify({model:'canopylabs/orpheus-v1-english',voice:'troy',input:text,response_format:'mp3'})});
+   if(!r.ok)throw new Error(await r.text());
+   return await r.blob();
+  }catch(e){errors.push('Groq: '+e.message)}
+ }
+ if(eistKey()){
+  try{
+   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+eistKey()},body:JSON.stringify({model:'eist-tts',voice:'alloy',input:text})});
+   if(!r.ok)throw new Error(await r.text());
+   return await r.blob();
+  }catch(e){errors.push('Éist: '+e.message)}
+ }else errors.push('Éist: no key');
+ throw new Error(errors.join(' | '));
+}
+function enqueueSentence(text,msg){
+ if(!voiceOn||!text.trim())return;
+ if(instantVoice&&!useMyVoice){queueSpeak(text,msg);return}
+ const blobPromise=fetchHumanBlob(text.trim());
+ playChain=playChain.then(async()=>{
+  try{await playBlob(await blobPromise,msg)}
+  catch(e){
+   addMsg('Human voice error stupid. '+e.message,'ai');
+   queueSpeak(text,msg);
+  }
  });
- if(!r.ok)throw new Error('Groq '+r.status+' '+await r.text());
- const j=await r.json();
- const reply=(j.choices[0].message.content||'Brain empty stupid.').trim();
- history.push({role:'user',content:text},{role:'assistant',content:reply});
- return reply;
 }
-/* STREAMING: speak each sentence the second it arrives */
 async function askAIStream(text,msg){
+ playChain=Promise.resolve();
+ speechSynthesis.cancel();
+ if(currentAudio)currentAudio.pause();
  const local=localReply(text);
- if(local){setMsg(msg,local);browserSpeak(local,msg);return local}
- if(!groqKey()){setMsg(msg,'No Groq key stupid.');browserSpeak('No Groq key stupid.',msg);return ''}
+ if(local){
+  setMsg(msg,local);
+  local.match(/[^.!?]+[.!?]+/g)?.forEach(s=>enqueueSentence(s,msg));
+  return local;
+ }
+ if(!groqKey()){setMsg(msg,'No Groq key stupid.');enqueueSentence('No Groq key stupid.',msg);return ''}
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
@@ -172,31 +213,28 @@ async function askAIStream(text,msg){
  });
  if(!r.ok)throw new Error('Groq '+r.status+' '+await r.text());
  const reader=r.body.getReader(),decoder=new TextDecoder();
- let full='',buffer='',spokenUpTo=0,pending='';
- speechSynthesis.cancel();
+ let full='',buffer='',pending='';
  while(true){
   const {done,value}=await reader.read();
   if(done)break;
   buffer+=decoder.decode(value,{stream:true});
   const lines=buffer.split('\n');buffer=lines.pop();
   for(const line of lines){
-   if(!line.startsWith('data:'))continue;
+   if(!line.startsWith('data:[STRIPPED]
    const data=line.slice(5).trim();
    if(data==='[DONE]')continue;
    try{
-    const j=JSON.parse(data);
-    const piece=j.choices?.[0]?.delta?.content||'';
+    const piece=JSON.parse(data).choices?.[0]?.delta?.content||'';
     if(piece){full+=piece;pending+=piece;setMsg(msg,full)}
    }catch(e){}
   }
   let m;
   while((m=pending.match(/^[^.!?]+[.!?]+/))){
-   const sentence=m[0].trim();
+   enqueueSentence(m[0],msg);
    pending=pending.slice(m[0].length);
-   if(sentence&&voiceOn)queueSpeak(sentence,msg);
   }
  }
- if(pending.trim()&&voiceOn)queueSpeak(pending.trim(),msg);
+ if(pending.trim())enqueueSentence(pending,msg);
  full=full.trim()||'Brain empty stupid.';
  setMsg(msg,full);
  history.push({role:'user',content:text},{role:'assistant',content:full});
@@ -207,9 +245,7 @@ function queueSpeak(text,msg){
  u.rate=1.12;u.pitch=.8;
  u.onstart=()=>{orb.classList.add('talking');msg.classList.add('speaking')};
  u.onend=u.onerror=()=>{
-  if(!speechSynthesis.speaking&&!speechSynthesis.pending){
-   orb.classList.remove('talking');msg.classList.remove('speaking');
-  }
+  if(!speechSynthesis.speaking&&!speechSynthesis.pending){orb.classList.remove('talking');msg.classList.remove('speaking')}
  };
  speechSynthesis.speak(u);
 }
@@ -220,43 +256,16 @@ function ensureAudio(){
 async function playBlob(blob,msg){
  ensureAudio();
  const url=URL.createObjectURL(blob),a=new Audio(url);
+ currentAudio=a;
  try{const src=audioCtx.createMediaElementSource(a);src.connect(audioCtx.destination);src.connect(audioDest)}catch(e){}
  orb.classList.add('talking');if(msg)msg.classList.add('speaking');
  await a.play();
- await new Promise(res=>{a.onended=res;a.onerror=res});
+ await new Promise(res=>{a.onended=res;a.onerror=res;a.onpause=res});
  orb.classList.remove('talking');if(msg)msg.classList.remove('speaking');
  URL.revokeObjectURL(url);
 }
-async function groqSpeak(text,msg){
- const r=await fetch('https://api.groq.com/openai/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},body:JSON.stringify({model:'canopylabs/orpheus-v1-english',voice:'troy',input:text,response_format:'wav'})});
- if(!r.ok)throw new Error(await r.text());
- await playBlob(await r.blob(),msg);
-}
-async function eistSpeak(text,msg){
- const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+eistKey()},body:JSON.stringify({model:'eist-tts',voice:'alloy',input:text})});
- if(!r.ok)throw new Error(await r.text());
- await playBlob(await r.blob(),msg);
-}
-async function fishSpeak(text,msg){
- const r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey()},body:JSON.stringify({text:text,reference_id:localStorage.getItem('fishVoiceId'),format:'mp3'})});
- if(!r.ok)throw new Error(await r.text());
- await playBlob(await r.blob(),msg);
-}
-function browserSpeak(text,msg){
- speechSynthesis.cancel();queueSpeak(text,msg);
-}
 async function speak(text,msg){
- if(!voiceOn)return;
- if(instantVoice&&!useMyVoice){browserSpeak(text,msg);return}
- let errors=[];
- if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
-  try{await fishSpeak(text,msg);return}catch(e){errors.push('Fish: '+e.message)}
- }
- if(groqKey()){try{await groqSpeak(text,msg);return}catch(e){errors.push('Groq: '+e.message)}}
- if(eistKey()){try{await eistSpeak(text,msg);return}catch(e){errors.push('Éist: '+e.message)}}
- else errors.push('Éist: no key');
- addMsg('Voice error stupid. '+errors.join(' | '),'ai');
- browserSpeak(text,msg);
+ text.match(/[^.!?]+[.!?]+/g)?.forEach(s=>enqueueSentence(s,msg))||enqueueSentence(text,msg);
 }
 async function send(){
  const text=input.value.trim();
@@ -264,17 +273,10 @@ async function send(){
  input.value='';busy=true;
  addMsg(text,'me');
  const wait=addMsg('Ugh...','ai');
- try{
-  if(instantVoice&&!useMyVoice&&voiceOn){
-   await askAIStream(text,wait);
-  }else{
-   const reply=await askAI(text);
-   setMsg(wait,reply);
-   speak(reply,wait);
-  }
- }catch(e){
+ try{await askAIStream(text,wait)}
+ catch(e){
   setMsg(wait,'Error stupid. '+e.message);
-  browserSpeak('Error stupid.',wait);
+  enqueueSentence('Error stupid.',wait);
  }
  busy=false;
 }
@@ -282,6 +284,7 @@ function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){addMsg('Mic not supported. Use Chrome, stupid.','ai');return}
  speechSynthesis.cancel();
+ if(currentAudio)currentAudio.pause();
  const rec=new SR();
  rec.lang='en-US';rec.interimResults=false;
  orb.classList.add('listening');
@@ -304,8 +307,7 @@ function drawRecFrame(){
  x.fillStyle=g;x.fillRect(0,0,W,H);
  x.fillStyle='#fff';x.font='900 34px Arial';x.textAlign='left';x.fillText('J A V I S',36,64);
  if(screenRec&&screenRec.state==='recording'){x.fillStyle='#ef4444';x.beginPath();x.arc(W-52,54,13,0,7);x.fill()}
- const talking=orb.classList.contains('talking');
- const R=talking?238+Math.sin(Date.now()/90)*18:232;
+ const R=orb.classList.contains('talking')?238+Math.sin(Date.now()/90)*18:232;
  const og=x.createRadialGradient(W/2-80,H/2-150,20,W/2,H/2-60,R);
  og.addColorStop(0,'#fff');og.addColorStop(.25,'#7dd3fc');og.addColorStop(.6,'#a855f7');og.addColorStop(.85,'#ec4899');og.addColorStop(1,'#1e1b4b');
  x.shadowColor='#a855f7';x.shadowBlur=90;x.fillStyle=og;
@@ -385,7 +387,7 @@ async function uploadClone(blob){
   speak('Ugh. Now I speak like you, stupid.',m);
  }catch(e){setMsg(m,'Clone failed stupid. '+e.message)}
 }
-addMsg('Ugh. JAVIS v103. What you want, stupid.','ai');
+addMsg('Ugh. JAVIS v104. What you want, stupid.','ai');
 </script>
 </body>
 </html>
