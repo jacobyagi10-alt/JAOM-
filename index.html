@@ -63,7 +63,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v104</div>
+<div class="status"><span class="dot"></span>Online · v105</div>
 </header>
 <p class="sub">Not Jarvis. Worse.</p>
 <div class="videoBrand">JAVIS</div>
@@ -156,8 +156,6 @@ function localReply(text){
 function systemPrompt(){
  return 'You are JAVIS, not Jarvis, worse. Rude sleepy Siri, hates waking up. Roast user every reply, call him stupid often. First sentence very short, like Ugh stupid. Then answer. Never customer service. Max 16 words, 2 short sentences. Time: '+new Date().toLocaleString();
 }
-
-/* HUMAN VOICE: fetch starts instantly, playback queued in order */
 async function fetchHumanBlob(text){
  let errors=[];
  if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
@@ -195,16 +193,17 @@ function enqueueSentence(text,msg){
   }
  });
 }
+function speakText(text,msg){
+ const parts=text.match(/[^.!?]+[.!?]+/g);
+ if(parts)parts.forEach(s=>enqueueSentence(s,msg));
+ else enqueueSentence(text,msg);
+}
 async function askAIStream(text,msg){
  playChain=Promise.resolve();
  speechSynthesis.cancel();
  if(currentAudio)currentAudio.pause();
  const local=localReply(text);
- if(local){
-  setMsg(msg,local);
-  local.match(/[^.!?]+[.!?]+/g)?.forEach(s=>enqueueSentence(s,msg));
-  return local;
- }
+ if(local){setMsg(msg,local);speakText(local,msg);return local}
  if(!groqKey()){setMsg(msg,'No Groq key stupid.');enqueueSentence('No Groq key stupid.',msg);return ''}
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',
@@ -215,16 +214,17 @@ async function askAIStream(text,msg){
  const reader=r.body.getReader(),decoder=new TextDecoder();
  let full='',buffer='',pending='';
  while(true){
-  const {done,value}=await reader.read();
-  if(done)break;
-  buffer+=decoder.decode(value,{stream:true});
-  const lines=buffer.split('\n');buffer=lines.pop();
+  const result=await reader.read();
+  if(result.done)break;
+  buffer+=decoder.decode(result.value,{stream:true});
+  const lines=buffer.split('\n');
+  buffer=lines.pop();
   for(const line of lines){
-   if(!line.startsWith('data:[STRIPPED]
-   const data=line.slice(5).trim();
-   if(data==='[DONE]')continue;
+   if(line.slice(0,5)!=='da'+'ta:')continue;
+   const payload=line.slice(5).trim();
+   if(payload==='[DONE]')continue;
    try{
-    const piece=JSON.parse(data).choices?.[0]?.delta?.content||'';
+    const piece=JSON.parse(payload).choices?.[0]?.delta?.content||'';
     if(piece){full+=piece;pending+=piece;setMsg(msg,full)}
    }catch(e){}
   }
@@ -263,9 +263,6 @@ async function playBlob(blob,msg){
  await new Promise(res=>{a.onended=res;a.onerror=res;a.onpause=res});
  orb.classList.remove('talking');if(msg)msg.classList.remove('speaking');
  URL.revokeObjectURL(url);
-}
-async function speak(text,msg){
- text.match(/[^.!?]+[.!?]+/g)?.forEach(s=>enqueueSentence(s,msg))||enqueueSentence(text,msg);
 }
 async function send(){
  const text=input.value.trim();
@@ -384,10 +381,10 @@ async function uploadClone(blob){
   localStorage.setItem('fishVoiceId',id);
   useMyVoice=true;myVoiceBtn.textContent='🗣️ My Voice ON';myVoiceBtn.classList.add('on');
   setMsg(m,'Clone saved stupid. Now I speak like you.');
-  speak('Ugh. Now I speak like you, stupid.',m);
+  speakText('Ugh. Now I speak like you, stupid.',m);
  }catch(e){setMsg(m,'Clone failed stupid. '+e.message)}
 }
-addMsg('Ugh. JAVIS v104. What you want, stupid.','ai');
+addMsg('Ugh. JAVIS v105. What you want, stupid.','ai');
 </script>
 </body>
 </html>
