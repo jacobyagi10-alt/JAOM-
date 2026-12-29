@@ -63,7 +63,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v106</div>
+<div class="status"><span class="dot"></span>Online · v107</div>
 </header>
 <p class="sub">Not Jarvis. Worse.</p>
 <div class="videoBrand">JAVIS</div>
@@ -95,6 +95,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 
 <script>
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
+const synth=window.speechSynthesis||null;
 let voiceOn=true,instantVoice=false,useMyVoice=false,busy=false,history=[];
 let screenRec=null,screenChunks=[],recCanvas=null,recCtx=null,recDraw=null,micStream=null;
 let cloneRec=null,cloneChunks=[],cloneTimer=null,audioCtx=null,audioDest=null;
@@ -103,7 +104,7 @@ const chat=document.getElementById('chat'),orb=document.getElementById('orb'),in
 const groqKey=()=>localStorage.getItem('groqKey')||'';
 const eistKey=()=>localStorage.getItem('eistKey')||'';
 const fishKey=()=>localStorage.getItem('fishKey')||'';
-speechSynthesis.getVoices();
+if(synth)synth.getVoices();
 document.addEventListener('touchstart',()=>ensureAudio(),{once:true});
 
 function addMsg(text,who){
@@ -128,12 +129,13 @@ function saveKey(name,label){
 }
 function toggleVoice(){
  voiceOn=!voiceOn;
- if(!voiceOn){speechSynthesis.cancel();if(currentAudio)currentAudio.pause()}
+ if(!voiceOn){if(synth)synth.cancel();if(currentAudio)currentAudio.pause()}
  voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
  voiceBtn.classList.toggle('on',voiceOn);
 }
 function toggleInstant(){
  instantVoice=!instantVoice;
+ if(instantVoice&&!synth)addMsg('Instant voice not supported here stupid. Human voice only.','ai');
  instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';
  instantBtn.classList.toggle('on',instantVoice);
 }
@@ -183,13 +185,14 @@ async function fetchHumanBlob(text){
 }
 function enqueueSentence(text,msg){
  if(!voiceOn||!text.trim())return;
- if(instantVoice&&!useMyVoice){queueSpeak(text,msg);return}
+ if(instantVoice&&!useMyVoice&&synth){queueSpeak(text,msg);return}
  const blobPromise=fetchHumanBlob(text.trim());
  playChain=playChain.then(async()=>{
   try{await playBlob(await blobPromise,msg)}
   catch(e){
    console.log(e.message);
-   queueSpeak(text,msg);
+   if(synth)queueSpeak(text,msg);
+   else addMsg('Voice failed stupid. '+e.message,'ai');
   }
  });
 }
@@ -200,7 +203,7 @@ function speakText(text,msg){
 }
 async function askAIStream(text,msg){
  playChain=Promise.resolve();
- speechSynthesis.cancel();
+ if(synth)synth.cancel();
  if(currentAudio)currentAudio.pause();
  const local=localReply(text);
  if(local){setMsg(msg,local);speakText(local,msg);return local}
@@ -241,23 +244,28 @@ async function askAIStream(text,msg){
  return full;
 }
 function queueSpeak(text,msg){
+ if(!synth||!window.SpeechSynthesisUtterance)return;
  const u=new SpeechSynthesisUtterance(text);
  u.rate=1.12;u.pitch=.8;
  u.onstart=()=>{orb.classList.add('talking');msg.classList.add('speaking')};
  u.onend=u.onerror=()=>{
-  if(!speechSynthesis.speaking&&!speechSynthesis.pending){orb.classList.remove('talking');msg.classList.remove('speaking')}
+  if(!synth.speaking&&!synth.pending){orb.classList.remove('talking');msg.classList.remove('speaking')}
  };
- speechSynthesis.speak(u);
+ synth.speak(u);
 }
 function ensureAudio(){
- if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioDest=audioCtx.createMediaStreamDestination()}
- if(audioCtx.state==='suspended')audioCtx.resume();
+ try{
+  if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioDest=audioCtx.createMediaStreamDestination()}
+  if(audioCtx.state==='suspended')audioCtx.resume();
+ }catch(e){}
 }
 async function playBlob(blob,msg){
  ensureAudio();
  const url=URL.createObjectURL(blob),a=new Audio(url);
  currentAudio=a;
- try{const src=audioCtx.createMediaElementSource(a);src.connect(audioCtx.destination);src.connect(audioDest)}catch(e){}
+ try{
+  if(audioCtx){const src=audioCtx.createMediaElementSource(a);src.connect(audioCtx.destination);src.connect(audioDest)}
+ }catch(e){}
  orb.classList.add('talking');if(msg)msg.classList.add('speaking');
  await a.play();
  await new Promise(res=>{a.onended=res;a.onerror=res;a.onpause=res});
@@ -279,8 +287,8 @@ async function send(){
 }
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Mic not supported. Use Chrome, stupid.','ai');return}
- speechSynthesis.cancel();
+ if(!SR){addMsg('Mic not supported here. Open in Chrome, stupid.','ai');return}
+ if(synth)synth.cancel();
  if(currentAudio)currentAudio.pause();
  const rec=new SR();
  rec.lang='en-US';rec.interimResults=false;
@@ -328,7 +336,7 @@ async function toggleRecord(){
   recCanvas=document.createElement('canvas');recCanvas.width=720;recCanvas.height=1280;
   recCtx=recCanvas.getContext('2d');drawRecFrame();
   const stream=recCanvas.captureStream(30);
-  audioDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  if(audioDest)audioDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});micStream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
   screenChunks=[];
   screenRec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm'});
@@ -384,7 +392,7 @@ async function uploadClone(blob){
   speakText('Ugh. Now I speak like you, stupid.',m);
  }catch(e){setMsg(m,'Clone failed stupid. '+e.message)}
 }
-addMsg('Ugh. JAVIS v106. What you want, stupid.','ai');
+addMsg('Ugh. JAVIS v107. What you want, stupid.','ai');
 </script>
 </body>
 </html>
