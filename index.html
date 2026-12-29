@@ -33,7 +33,7 @@ body.video .msg{max-width:96%;align-self:center}
 </style>
 </head>
 <body>
-<header><h1>JAVIS</h1><p>Not Jarvis. Worse. 😤</p></header>
+<header><h1>JAVIS</h1><p>Not Jarvis. Worse. v99 😤</p></header>
 <div id="orbWrap"><div id="orb"></div></div>
 <div id="chat"></div>
 
@@ -44,8 +44,10 @@ body.video .msg{max-width:96%;align-self:center}
 <button id="instantBtn" onclick="toggleInstant()">⚡ Instant OFF</button>
 <button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice OFF</button>
 <button onclick="document.body.classList.toggle('video')">🎬 Video</button>
-<button onclick="saveKeys()">🔑 Keys</button>
-<button onclick="saveFishVoice()">🎙️ Clone ID</button>
+<button onclick="saveKey('groqKey','Groq key')">🔑 Groq Key</button>
+<button onclick="saveKey('eistKey','Éist key')">🔑 Éist Key</button>
+<button onclick="saveKey('fishKey','Fish key')">🔑 Fish Key</button>
+<button onclick="saveKey('fishVoiceId','Fish clone ID')">🎙️ Clone ID</button>
 </div>
 
 <div id="bar">
@@ -68,23 +70,16 @@ function addMsg(text,who){
  return d;
 }
 function quick(t){input.value=t;send()}
-function saveKeys(){
- let g=prompt('Groq key',groqKey());if(g!==null)localStorage.setItem('groqKey',g.trim());
- let e=prompt('Éist key',eistKey());if(e!==null)localStorage.setItem('eistKey',e.trim());
- let f=prompt('Fish Audio key',fishKey());if(f!==null)localStorage.setItem('fishKey',f.trim());
- addMsg('Keys saved khalas 🔑','ai');
-}
-function saveFishVoice(){
- let id=prompt('Fish voice clone ID',localStorage.getItem('fishVoiceId')||'');
- if(id!==null)localStorage.setItem('fishVoiceId',id.trim());
- addMsg('Clone ID saved 🗣️','ai');
+function saveKey(name,label){
+ let v=prompt(label,localStorage.getItem(name)||'');
+ if(v!==null){localStorage.setItem(name,v.trim());addMsg(label+' saved 🔑','ai')}
 }
 function toggleVoice(){voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';voiceBtn.classList.toggle('on',voiceOn)}
 function toggleInstant(){instantVoice=!instantVoice;instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';instantBtn.classList.toggle('on',instantVoice)}
 function toggleMyVoice(){useMyVoice=!useMyVoice;myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';myVoiceBtn.classList.toggle('on',useMyVoice)}
 
 async function askAI(text){
- if(!groqKey())return 'No Groq key bro 😭 Tap Keys. Khalas.';
+ if(!groqKey())return 'No Groq key bro 😭 Scroll buttons, tap Groq Key. Khalas.';
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
@@ -202,7 +197,7 @@ function listen(){
  };
  rec.start();
 }
-addMsg('Yo. JAVIS here 😤 Not Jarvis. Worse. Tap Hi or Talk, khalas.','ai');
+addMsg('Yo. JAVIS v99 here 😤 Not Jarvis. Worse. Tap Hi or Talk, khalas.','ai');
 </script>
 </body>
 </html>
