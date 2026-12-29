@@ -41,13 +41,13 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 <body>
 
 <header>
- <div><b>🧢 BroAI</b><small id="status">Roast Teen Assistant</small></div>
+ <div><b>😤 BroAI</b><small id="status">Roast Teen Assistant</small></div>
  <div>
   <button type="button" class="keyBtn" id="groqKeyBtn">⚡ GROQ</button>
   <button type="button" class="keyBtn" id="keyBtn">🔑 GEMINI</button>
  </div>
 </header>
-<div id="avatar">🧢😤</div>
+<div id="avatar">😤</div>
 
 <div id="controls">
  <button type="button" id="annoyToggle">😤 Annoying ON</button>
@@ -64,7 +64,7 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
  <button type="button" id="themeToggle">🌙 Theme</button>
  <button type="button" id="installBtn">📱 Install</button>
  <select id="voiceStyle">
-  <option value="Achird|real human young teen boy talking to his friend, clear neutral American English, natural rhythm, contractions, realistic breaths, sighs, small laughs, hesitations, playful sarcastic roasting, annoyed but friendly, medium pace, never robotic">🧢 Human Teen</option>
+  <option value="Achird|real human young teen boy talking to his friend, clear neutral American English, natural rhythm, contractions, realistic breaths, sighs, small laughs, hesitations, playful sarcastic roasting, annoyed but friendly, medium pace, never robotic">😤 Human Teen</option>
   <option value="Sadachbia|real human funny teen boy, exaggerated sarcastic voice, dramatic sighs, whiny complaining tone, small laughs, clear neutral American English, natural pauses, never robotic">🤡 Funny Teen</option>
   <option value="Puck|real human hyper funny teen boy, fast excited voice, dramatic reactions, laughs, sighs, clear neutral American English, never robotic">🤪 Hyper Teen</option>
   <option value="Umbriel|real human sleepy teen boy, tired whiny voice, long sighs, slow sarcastic roasting, clear neutral American English, never robotic">😴 Sleepy Teen</option>
@@ -189,7 +189,7 @@ Very stupid/obvious/repeated question: sometimes deny.
 Denying: tiny hint only. User asks again: answer bigger roast.
 Roast battle: judge funny or weak, roast back harder.
 Weak roast: "That roast was expired."
-Maximum 35 words. Two short sentences only.
+Maximum 55 words. Finish your sentence completely, never stop mid-sentence.
 Marriage: "Marry you? ... Even your shadow's running from you."
 Thank you: "Mm... finally, your brain's working. Now let me sleep."
 Arabic user: reply Arabic, same behaviour.
@@ -213,7 +213,7 @@ function quickAsk(t){input.value=t;sendMessage()}
 function setSpeaking(on){
  speaking=on;
  avatar.classList.toggle('speaking',on);
- avatar.textContent=on?'🧢🗣️':'🧢😤';
+ avatar.textContent=on?'🗣️':'😤';
  statusEl.textContent=on?'BroAI speaking...':(wakeOn?'👂 Listening for BroAI':'Roast Teen Assistant');
 }
 document.addEventListener('click',()=>{
@@ -248,7 +248,7 @@ document.getElementById('keyBtn').onclick=()=>{
 };
 document.getElementById('groqKeyBtn').onclick=()=>{
  const k=prompt('Paste Groq API key:',groqKey());
- if(k){localStorage.setItem('groqKey',k.trim());addMsg('Groq key saved ⚡ 300 chats/day unlocked','ai')}
+ if(k){localStorage.setItem('groqKey',k.trim());addMsg('Groq key saved ⚡','ai')}
 };
 document.getElementById('voiceToggle').onclick=e=>{
  voiceOn=!voiceOn;e.target.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
@@ -274,7 +274,7 @@ myVoiceBtn.onclick=()=>{
  useMyVoice=!useMyVoice;
  localStorage.setItem('useMyVoice',useMyVoice?'1':'0');
  myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';
- addMsg(useMyVoice?'Your cloned voice ON 🎙️':'Normal voice ON 🧢','ai');
+ addMsg(useMyVoice?'Your cloned voice ON 🎙️':'Normal voice ON 😤','ai');
 };
 
 async function keepAwake(){
@@ -424,7 +424,7 @@ async function groqChat(text){
      messages:[{role:'system',content:personality()}]
        .concat(history.slice(-12))
        .concat([{role:'user',content:text}]),
-     temperature:1,max_tokens:100
+     temperature:1,max_tokens:300
     })
    });
    const data=await r.json();
@@ -454,7 +454,7 @@ async function geminiChat(text){
  const data=await gemini(GEMINI_CHAT,{
   systemInstruction:{parts:[{text:personality()}]},
   contents:contents,
-  generationConfig:{temperature:1,topP:.95,maxOutputTokens:100}
+  generationConfig:{temperature:1,topP:.95,maxOutputTokens:300}
  });
  return data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')
   ||"Brain blank... ask again 😤";
@@ -482,7 +482,7 @@ cameraInput.onchange=async()=>{
     {text:question},
     {inlineData:{mimeType:file.type||'image/jpeg',data:base64}}
    ]}],
-   generationConfig:{temperature:1,maxOutputTokens:110}
+   generationConfig:{temperature:1,maxOutputTokens:300}
   });
   const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')
    ||"I see nothing... clean your camera, lazy clown.";
@@ -665,10 +665,10 @@ function drawVideo(){
  ctx2.fillStyle='#0f172a';ctx2.fillRect(0,0,720,1280);
  ctx2.fillStyle='#111827';ctx2.fillRect(0,0,720,150);
  ctx2.fillStyle='#fff';ctx2.font='bold 54px Arial';ctx2.textAlign='center';
- ctx2.fillText('🧢 BroAI',360,95);
+ ctx2.fillText('😤 BroAI',360,95);
  const bounce=speaking?Math.sin(Date.now()/120)*18:0;
  ctx2.font='300px Arial';
- ctx2.fillText(speaking?'🧢🗣️':'🧢😤',360,560+bounce);
+ ctx2.fillText(speaking?'🗣️':'😤',360,560+bounce);
  ctx2.font='bold 46px Arial';ctx2.fillStyle='#facc15';
  const words=lastSubtitle.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').split(' ');
  let line='',y=820;
