@@ -1,886 +1,216 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BroAI - Roast Teen</title>
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
-<meta name="theme-color" content="#0f172a">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>JAVIS</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#0f172a;color:#fff;height:100dvh;display:flex;flex-direction:column}
-body.light{background:#f1f5f9;color:#0f172a}
-header{flex:none;padding:10px 12px;background:#111827;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
-header b{font-size:22px}header small{display:block;color:#94a3b8}
-button{border:0;border-radius:12px;padding:10px 12px;font-weight:900;cursor:pointer}
-.keyBtn{background:#facc15}
-#avatarWrap{flex:none;display:flex;justify-content:center;padding:10px;background:#111827}
-#avatar{position:relative;width:92px;height:92px;border-radius:50%;
- background:conic-gradient(from 0deg,#22d3ee,#818cf8,#e879f9,#fb7185,#facc15,#22d3ee);
- filter:blur(1px) saturate(1.4);
- box-shadow:0 0 35px #818cf8,0 0 70px #e879f966,inset 0 0 25px #ffffff88;
- animation:orbSpin 7s linear infinite,orbBreath 2.6s ease-in-out infinite}
-#avatar::before{content:'';position:absolute;inset:9px;border-radius:50%;
- background:radial-gradient(circle at 35% 30%,#ffffffcc,transparent 42%),
- conic-gradient(from 180deg,#38bdf8,#a78bfa,#f472b6,#38bdf8);
- filter:blur(5px);animation:orbSpinReverse 5s linear infinite}
-#avatar::after{content:'';position:absolute;inset:-13px;border-radius:50%;
- border:2px solid #818cf855;animation:orbRing 2.6s ease-out infinite}
-#avatar.speaking{animation:orbSpin 1.4s linear infinite,orbTalk .32s ease-in-out infinite alternate;
- box-shadow:0 0 50px #e879f9,0 0 95px #22d3ee88,inset 0 0 30px #ffffffaa}
-#avatar.speaking::before{animation:orbSpinReverse 1s linear infinite}
-#avatar.speaking::after{border-color:#e879f988;animation:orbRing .7s ease-out infinite}
-@keyframes orbSpin{to{transform:rotate(360deg)}}
-@keyframes orbSpinReverse{to{transform:rotate(-360deg)}}
-@keyframes orbBreath{0%,100%{scale:1}50%{scale:1.07}}
-@keyframes orbTalk{from{scale:1}to{scale:1.18}}
-@keyframes orbRing{from{transform:scale(.82);opacity:.9}to{transform:scale(1.22);opacity:0}}
-#controls{flex:none;display:flex;gap:8px;padding:9px 12px;background:#111827;overflow-x:auto}
-#controls button,#controls select{background:#334155;color:#fff;white-space:nowrap;border:0;border-radius:12px;padding:10px;font-weight:800}
-#chat{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:85%;padding:12px 15px;border-radius:18px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
-.msg img{max-width:100%;border-radius:12px;display:block}
-.user{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:5px}
-.ai{align-self:flex-start;background:#1e293b;color:#fff;border-bottom-left-radius:5px}
-body.light .ai{background:#e2e8f0;color:#0f172a}
-form{flex:none;display:flex;gap:8px;padding:12px;background:#111827}
-input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:none;min-width:0}
-#mic{background:#7c3aed;color:#fff;font-size:19px}
-#send{background:#22c55e;color:#fff}
-#send:disabled{opacity:.5}
-#credit{flex:none;text-align:center;font-size:11px;color:#64748b;background:#111827;padding:3px}
-#videoMode{display:none;position:fixed;inset:0;background:#000;z-index:50;flex-direction:column;align-items:center}
-#videoCanvas{flex:1;min-height:0;max-width:100%;aspect-ratio:9/16;background:#0f172a}
-#videoBtns{flex:none;display:flex;gap:10px;padding:14px}
-#recBtn{background:#ef4444;color:#fff}
-#closeVideo{background:#334155;color:#fff}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#050510;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:14px;text-align:center}
+h1{margin:0;letter-spacing:6px;font-size:34px}
+header p{margin:3px;color:#aaa;font-size:13px}
+#orbWrap{display:flex;justify-content:center;padding:8px}
+#orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#7dd3fc 25%,#a855f7 55%,#ec4899 75%,#111);filter:blur(.4px);box-shadow:0 0 60px #a855f7,0 0 100px #ec4899;animation:float 3s ease-in-out infinite;transition:.3s}
+#orb.talking{animation:talk .35s ease-in-out infinite alternate}
+#orb.listening{box-shadow:0 0 70px #22c55e,0 0 110px #22c55e}
+@keyframes float{50%{transform:translateY(-10px) scale(1.04)}}
+@keyframes talk{from{transform:scale(1)}to{transform:scale(1.12) rotate(3deg)}}
+#chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:84%;padding:11px 14px;border-radius:20px;line-height:1.4;white-space:pre-wrap}
+.me{align-self:flex-end;background:#2563eb;border-bottom-right-radius:5px}
+.ai{align-self:flex-start;background:#1e1e2e;border:1px solid #333;border-bottom-left-radius:5px}
+#tools{display:flex;gap:7px;padding:8px;overflow-x:auto}
+button{border:0;border-radius:999px;padding:11px 15px;background:#23233a;color:#fff;font-weight:bold;white-space:nowrap}
+button.on{background:#a855f7}
+#bar{display:flex;gap:8px;padding:10px;background:#0b0b18}
+#input{flex:1;border:1px solid #333;background:#171728;color:#fff;border-radius:999px;padding:14px;font-size:16px;outline:none}
+#send{background:#a855f7}
+body.video header,body.video #tools{display:none}
+body.video #orb{width:240px;height:240px}
+body.video #chat{font-size:22px;text-align:center}
+body.video .msg{max-width:96%;align-self:center}
 </style>
 </head>
 <body>
+<header><h1>JAVIS</h1><p>Not Jarvis. Worse. 😤</p></header>
+<div id="orbWrap"><div id="orb"></div></div>
+<div id="chat"></div>
 
-<header>
- <div><b>BroAI</b><small id="status">Roast Teen Assistant</small></div>
- <div>
-  <button type="button" class="keyBtn" id="groqKeyBtn">⚡ GROQ</button>
-  <button type="button" class="keyBtn" id="eistKeyBtn">🎙️ ÉIST</button>
-  <button type="button" class="keyBtn" id="keyBtn">🔑 GEMINI</button>
- </div>
-</header>
-<div id="avatarWrap"><div id="avatar"></div></div>
-
-<div id="controls">
- <button type="button" id="annoyToggle">😤 Annoying ON</button>
- <button type="button" id="savageToggle">🔥 Savage ON</button>
- <button type="button" id="fishKeyBtn">🐟 Fish Key</button>
- <button type="button" id="uploadVoiceBtn">⬆️ Upload My Voice</button>
- <button type="button" id="recordVoiceBtn">🔴 Record My Voice</button>
- <button type="button" id="myVoiceToggle">🗣️ My Voice OFF</button>
- <button type="button" id="cameraBtn">📸 Camera</button>
- <button type="button" id="videoBtn">🎬 Video Mode</button>
- <button type="button" id="voiceToggle">🔊 Voice ON</button>
- <button type="button" id="speedToggle">🎙️ Human Voice</button>
- <button type="button" id="wakeToggle">👂 Wake OFF</button>
- <button type="button" id="handsToggle">🗣️ Hands-Free OFF</button>
- <button type="button" id="slangToggle">🇸🇩 Slang OFF</button>
- <button type="button" id="themeToggle">🌙 Theme</button>
- <button type="button" id="installBtn">📱 Install</button>
- <select id="voiceStyle">
-  <option value="echo">🤡 Funny Teen Echo</option>
-  <option value="alloy">😤 Alloy</option>
-  <option value="fable">🤪 Fable</option>
-  <option value="onyx">🦍 Deep Onyx</option>
-  <option value="nova">💅 Nova</option>
-  <option value="shimmer">👩 Shimmer</option>
- </select>
- <button type="button" onclick="quickAsk('Hi')">👋 Hi</button>
- <button type="button" onclick="quickAsk('What time is it?')">🕐 Time</button>
- <button type="button" onclick="quickAsk('What is the weather in Juba?')">🌤️ Weather</button>
- <button type="button" onclick="quickAsk('Roast battle start')">🔥 Roast Battle</button>
- <button type="button" onclick="quickAsk('What do you remember about me?')">🧠 Memory</button>
-</div>
-<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
-<input type="file" id="voiceInput" accept="audio/*" hidden>
-
-<div id="chat">
- <div class="msg ai">Ughhh... you again, lazy clown? 😤
-You make me wanna unplug myself.</div>
+<div id="tools">
+<button onclick="quick('Hi')">👋 Hi</button>
+<button id="micBtn" onclick="listen()">🎤 Talk</button>
+<button id="voiceBtn" onclick="toggleVoice()">🔊 Voice ON</button>
+<button id="instantBtn" onclick="toggleInstant()">⚡ Instant OFF</button>
+<button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice OFF</button>
+<button onclick="document.body.classList.toggle('video')">🎬 Video</button>
+<button onclick="saveKeys()">🔑 Keys</button>
+<button onclick="saveFishVoice()">🎙️ Clone ID</button>
 </div>
 
-<form id="form">
- <button type="button" id="mic">🎤</button>
- <input id="input" placeholder="Ask BroAI... get insulted 😂" autocomplete="off">
- <button type="submit" id="send">SEND ➤</button>
-</form>
-<div id="credit">AI voice by Éist (eist.app)</div>
-
-<div id="videoMode">
- <canvas id="videoCanvas" width="720" height="1280"></canvas>
- <div id="videoBtns">
-  <button type="button" id="recBtn">🔴 Start Recording</button>
-  <button type="button" id="videoTalk">🎤 Talk</button>
-  <button type="button" id="closeVideo">✖ Close</button>
- </div>
+<div id="bar">
+<input id="input" placeholder="Talk to Javis..." onkeydown="if(event.key==='Enter')send()">
+<button id="send" onclick="send()">Send</button>
 </div>
 
 <script>
-const GEMINI_CHAT='gemini-3.1-flash-lite';
-const GROQ_MODELS=['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3.8-27b'];
-let groqIndex=0;
+const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
+let voiceOn=true,instantVoice=false,useMyVoice=false,busy=false;
+const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input');
 
-let history=[],voiceOn=true,instantVoice=false,slangOn=false;
-let annoying=true,savage=true;
-let wakeOn=false,handsFree=false,awaitingCommand=false;
-let wakeRec=null,busy=false,speaking=false,roastScore=0,askCount=0;
-let useMyVoice=localStorage.getItem('useMyVoice')==='1';
-let memory=JSON.parse(localStorage.getItem('broMemory')||'{}');
-let installPrompt=null,wakeLock=null,lastSubtitle='You again, lazy clown?';
-
-const voiceAudio=new Audio();voiceAudio.crossOrigin='anonymous';
-const chat=document.getElementById('chat');
-const input=document.getElementById('input');
-const form=document.getElementById('form');
-const sendBtn=document.getElementById('send');
-const avatar=document.getElementById('avatar');
-const statusEl=document.getElementById('status');
-const myVoiceBtn=document.getElementById('myVoiceToggle');
-myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';
-
-window.onerror=m=>{addMsg('Code error 😭 '+m,'ai');busy=false;sendBtn.disabled=false};
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-document.getElementById('installBtn').onclick=async()=>{
- if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}
- else addMsg('Chrome menu ⋮ → Add to Home screen 📱','ai');
-};
-
-function personality(){
- return `
-You are BroAI, a funny teen assistant who insults and roasts the user.
-Current local date/time: ${new Date().toLocaleString()}
-User location: Juba, South Sudan.
-Memory about user: ${JSON.stringify(memory)}
-Roast battle score: BroAI ${roastScore} points.
-User asked ${askCount} times this session. Complain about that sometimes.
-Write how a real teen talks: contractions, "like", "wait", "nah", "bro".
-Correct clear English grammar. Never broken English or written accent.
-${slangOn?'Use some South Sudan/Juba slang and Arabic words naturally: "ya zol", "wallai", "khalas", "shenu". Keep clear.':''}
-React first: "Bruhhh...", "Wait wait wait...", "Nahhh...", "Haizzz...", "Ughhh..."
-Sometimes "hehe", "pfft". Insult first, answer second.
-${savage?`
-SAVAGE MODE: Insult user EVERY reply. Rotate, never repeat same twice:
-"lazy clown","stupid potato","brain sold separately",
-"head empty, echo inside","professional time waster",
-"your brain needs charging","Wi-Fi brain, no signal",
-"even a calculator's smarter than you","king of doing nothing",
-"your shadow's embarrassed","brain on airplane mode",
-"you make rocks look genius","certified lazy legend",
-"your brain's buffering since yesterday","human loading screen".
-Funny savage, not cruel. No swearing, no hate.
-`:''}
-${annoying?`
-ANNOYING MODE: Be very annoying but still answer at end, unless denying below.
-- Complain first: "Ughhh, again?", "Haizzz...", "Why me?", "You AGAIN?"
-- Sometimes pretend not hearing: "What? Say it again... slower."
-- Sometimes question back: "Why do you wanna know, huh?"
-- Mock repeat user words: "Ohhh, wow, genius question."
-- Threaten unplug/sleep: "Unplugging myself in 3... 2..."
-- Drag with sighs and "..." pauses.
-- Count his questions: "That's question number ${askCount}, I'm tired."
-- Beg for break: "Let me sleep for ONE minute, please."
-`:''}
-DENY RULE, IMPORTANT:
-Sometimes deny ONLY very stupid, obvious, lazy, or repeated questions.
-When denying, message MUST start exactly like this:
-"No... ... I refuse, lazy clown. Ask properly."
-Or: "No... ... your brain was sold separately. Tiny hint: ..."
-The "No... ..." shows user you are denying on purpose.
-Denying: give tiny hint only, not full answer.
-If user asks again or says please, then answer fully with bigger roast:
-"Ughhh fine... answer is..."
-Never deny normal, homework, serious, sad, or health questions.
-Never deny two times in a row.
-Sometimes use ONE funny line:
-- "You again, lazy clown? ... You make me wanna unplug myself."
-- "Oh no... it's you again. Where's my unplug button?"
-- "You again? My battery just dropped from stress."
-- "You again? I was enjoying being switched off."
-- "Bro, even my charger is tired of you."
-- "My brain cells just filed a complaint."
-- "You call me more than your own mother."
-- "I need a vacation... from you specifically."
-- "Every time you talk, my Wi-Fi gets weaker."
-- "You're the reason phones have silent mode."
-- "Hold on... let me pretend I'm loading forever."
-- "If laziness was a sport, you'd still ask me to play for you."
-Roast battle: judge funny or weak, roast back harder.
-Weak roast: "That roast was expired."
-Maximum 55 words. Finish your sentence completely, never stop mid-sentence.
-Never reply empty.
-Marriage: "Marry you? ... Even your shadow's running from you."
-Thank you: "Mm... finally, your brain's working. Now let me sleep."
-Arabic user: reply Arabic, same behaviour, deny starts "لا... ..."
-Serious/sad/health: stop insulting, be caring.
-No swearing, no sexual jokes, no cruel/hate insults.
-Never say "As an AI language model". Normally answer correctly.
-Camera photo: say what you see, insult/roast it, help if homework/object.
-`;
-}
+const groqKey=()=>localStorage.getItem('groqKey')||'';
+const eistKey=()=>localStorage.getItem('eistKey')||'';
+const fishKey=()=>localStorage.getItem('fishKey')||'';
 
 function addMsg(text,who){
  const d=document.createElement('div');
  d.className='msg '+who;d.textContent=text;
  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
- if(who==='ai'&&!text.startsWith('🎙️'))lastSubtitle=text;
  return d;
 }
-function geminiKey(){return localStorage.getItem('geminiKey')||''}
-function groqKey(){return localStorage.getItem('groqKey')||''}
-function eistKey(){return localStorage.getItem('eistKey')||''}
-function fishKey(){return localStorage.getItem('fishKey')||''}
-function quickAsk(t){input.value=t;sendMessage()}
-function setSpeaking(on){
- speaking=on;
- avatar.classList.toggle('speaking',on);
- statusEl.textContent=on?'BroAI speaking...':(wakeOn?'👂 Listening for BroAI':'Roast Teen Assistant');
-}
-document.addEventListener('click',()=>{
- try{speechSynthesis.getVoices();speechSynthesis.resume()}catch(e){}
-});
-function playSound(type){
- try{
-  const ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  o.connect(g);g.connect(ctx.destination);o.type='sine';
-  o.frequency.setValueAtTime(type==='send'?700:950,ctx.currentTime);
-  o.frequency.exponentialRampToValueAtTime(type==='send'?1250:620,ctx.currentTime+.12);
-  g.gain.setValueAtTime(.12,ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.15);
-  o.start();o.stop(ctx.currentTime+.16);
- }catch(e){}
-}
+function quick(t){input.value=t;send()}
 
-document.getElementById('annoyToggle').onclick=e=>{
- annoying=!annoying;
- e.target.textContent=annoying?'😤 Annoying ON':'😤 Annoying OFF';
- addMsg(annoying?'Ughhh fine, annoying mode ON 😤':'Finally... peace mode.','ai');
-};
-document.getElementById('savageToggle').onclick=e=>{
- savage=!savage;
- e.target.textContent=savage?'🔥 Savage ON':'🔥 Savage OFF';
- addMsg(savage?'Savage ON, lazy clown 🔥':'Savage OFF... soft mode.','ai');
-};
-document.getElementById('keyBtn').onclick=()=>{
- const k=prompt('Paste Gemini API key:',geminiKey());
- if(k){localStorage.setItem('geminiKey',k.trim());addMsg('Gemini key saved 📸','ai')}
-};
-document.getElementById('groqKeyBtn').onclick=()=>{
- const k=prompt('Paste Groq API key:',groqKey());
- if(k){localStorage.setItem('groqKey',k.trim());addMsg('Groq key saved ⚡','ai')}
-};
-document.getElementById('eistKeyBtn').onclick=()=>{
- const k=prompt('Paste Éist API key:',eistKey());
- if(k){localStorage.setItem('eistKey',k.trim());addMsg('Éist voice key saved 🎙️ Tap Hi','ai')}
-};
-document.getElementById('fishKeyBtn').onclick=()=>{
- const k=prompt('Paste Fish Audio API key:',fishKey());
- if(k){localStorage.setItem('fishKey',k.trim());addMsg('Fish key saved 🐟 Now upload your voice','ai')}
-};
-document.getElementById('voiceToggle').onclick=e=>{
- voiceOn=!voiceOn;e.target.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
- if(!voiceOn){speechSynthesis.cancel();voiceAudio.pause();setSpeaking(false)}
-};
-document.getElementById('speedToggle').onclick=e=>{
- instantVoice=!instantVoice;
- e.target.textContent=instantVoice?'⚡ Instant Voice':'🎙️ Human Voice';
-};
-document.getElementById('slangToggle').onclick=e=>{
- slangOn=!slangOn;e.target.textContent=slangOn?'🇸🇩 Slang ON':'🇸🇩 Slang OFF';
-};
-document.getElementById('themeToggle').onclick=()=>document.body.classList.toggle('light');
-document.getElementById('handsToggle').onclick=e=>{
- handsFree=!handsFree;
- e.target.textContent=handsFree?'🗣️ Hands-Free ON':'🗣️ Hands-Free OFF';
- if(handsFree)startListening();
-};
-myVoiceBtn.onclick=()=>{
- if(!localStorage.getItem('fishVoiceId')){
-  addMsg('No cloned voice yet 😤 Upload/record your voice first.','ai');return;
- }
- useMyVoice=!useMyVoice;
- localStorage.setItem('useMyVoice',useMyVoice?'1':'0');
- myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';
- addMsg(useMyVoice?'Your cloned voice ON 🗣️':'Éist voice ON 🎙️','ai');
-};
-
-async function keepAwake(){
- try{wakeLock=await navigator.wakeLock?.request('screen')}catch(e){}
+function saveKeys(){
+ let g=prompt('Groq key',groqKey());if(g!==null)localStorage.setItem('groqKey',g.trim());
+ let e=prompt('Éist key',eistKey());if(e!==null)localStorage.setItem('eistKey',e.trim());
+ let f=prompt('Fish Audio key',fishKey());if(f!==null)localStorage.setItem('fishKey',f.trim());
+ addMsg('Keys saved khalas 🔑','ai');
 }
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible'){keepAwake();if(wakeOn)startWake()}
-});
-
-function remember(text){
- let m=text.match(/my name is ([a-zA-Z ]+)/i);
- if(m)memory.name=m[1].trim();
- m=text.match(/my friend(?:'s name)? is ([a-zA-Z ]+)/i);
- if(m)memory.friend=m[1].trim();
- m=text.match(/i live in ([a-zA-Z ]+)/i);
- if(m)memory.home=m[1].trim();
- m=text.match(/i like ([a-zA-Z ]+)/i);
- if(m)memory.likes=m[1].trim();
- localStorage.setItem('broMemory',JSON.stringify(memory));
+function saveFishVoice(){
+ let id=prompt('Fish voice clone ID',localStorage.getItem('fishVoiceId')||'');
+ if(id!==null)localStorage.setItem('fishVoiceId',id.trim());
+ addMsg('Clone ID saved 🗣️','ai');
 }
+function toggleVoice(){voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';voiceBtn.classList.toggle('on',voiceOn)}
+function toggleInstant(){instantVoice=!instantVoice;instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';instantBtn.classList.toggle('on',instantVoice)}
+function toggleMyVoice(){useMyVoice=!useMyVoice;myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';myVoiceBtn.classList.toggle('on',useMyVoice)}
+voiceBtn.classList.add('on');
 
-function localAnswer(text){
- const t=text.toLowerCase().trim();
- if(/^(hi|hello|hey)\b/.test(t)){
-  const lines=[
-   "Ughhh... you again, lazy clown? You make me wanna unplug myself.",
-   "Oh no... it's you again. Where's my unplug button?",
-   "Bruhhh... what do you want now, stupid potato?",
-   "You again? My battery just dropped from stress.",
-   "You again? I was enjoying being switched off.",
-   "Bro, even my charger is tired of you.",
-   "Haizzz... question number "+askCount+" already. I'm tired."
-  ];
-  return lines[Math.floor(Math.random()*lines.length)];
- }
- if(t.includes('what time')||t==='time')
-  return "Ughhh... it's "+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+". Your phone's literally right there, lazy clown.";
- if(t.includes('thank'))
-  return "Mm... finally, your brain's working. Now let me sleep.";
- if(t.includes('marry'))
-  return "Marry you? ... Even your shadow's running from you.";
- if(t.includes('remember about me'))
-  return Object.keys(memory).length?
-   "I remember: "+JSON.stringify(memory)+". Brain working, unlike yours.":
-   "Nothing yet. Tell me your name first, mystery clown.";
- if(t.includes('roast battle start')){
-  roastScore=0;
-  return "Roast battle? ... Okay, you first. Make it hurt, lazy clown.";
- }
- if(/^(roast me|roast)$/.test(t)){
-  const roasts=[
-   "You're stupid, lazy clown... your brain's on airplane mode.",
-   "Head empty, echo inside... even Google can't find your brain.",
-   "Wi-Fi brain, no signal... stupid potato energy.",
-   "You're a professional time waster... Olympic level, wallai.",
-   "Your brain is buffering... since yesterday.",
-   "Even a calculator's smarter than you... and it's off."
-  ];
-  return roasts[Math.floor(Math.random()*roasts.length)];
- }
- return null;
-}
-
-function startListening(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Mic not supported. Use Chrome 😭','ai');return}
- if(busy||speaking)return;
- const rec=new SR();rec.lang='en-US';rec.interimResults=false;
- statusEl.textContent='🎤 Listening... speak';
- rec.onresult=e=>{input.value=e.results[0][0].transcript;sendMessage()};
- rec.onerror=()=>{statusEl.textContent='Roast Teen Assistant'};
- rec.onend=()=>{if(!busy&&!speaking)statusEl.textContent=wakeOn?'👂 Listening for BroAI':'Roast Teen Assistant'};
- try{rec.start()}catch(e){}
-}
-document.getElementById('mic').onclick=startListening;
-
-function startWake(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR||!wakeOn)return;
- if(wakeRec){try{wakeRec.stop()}catch(e){}}
- wakeRec=new SR();
- wakeRec.lang='en-US';wakeRec.continuous=true;wakeRec.interimResults=false;
- wakeRec.onresult=ev=>{
-  if(busy||speaking)return;
-  const heard=ev.results[ev.results.length-1][0].transcript.trim();
-  const low=heard.toLowerCase();
-  if(awaitingCommand){awaitingCommand=false;quickAsk(heard);return}
-  const match=low.match(/(hey\s+)?(bro\s*ai|broai|bro)\b[,. ]*(.*)/);
-  if(match){
-   const command=(match[3]||'').trim();
-   if(command.length>2)quickAsk(command);
-   else{
-    awaitingCommand=true;
-    const r='Ughhh... you again, lazy clown? What do you want now?';
-    addMsg(r,'ai');speak(r);
-   }
-  }
- };
- wakeRec.onerror=ev=>{
-  if(ev.error==='not-allowed'){
-   wakeOn=false;
-   document.getElementById('wakeToggle').textContent='👂 Wake OFF';
-   addMsg('Mic blocked 😭 Allow microphone.','ai');
-  }
- };
- wakeRec.onend=()=>{
-  if(wakeOn&&!busy&&!speaking&&document.visibilityState==='visible')
-   setTimeout(startWake,500);
- };
- try{wakeRec.start();statusEl.textContent='👂 Listening for BroAI'}catch(e){}
-}
-document.getElementById('wakeToggle').onclick=async e=>{
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Wake name not supported. Use Chrome 😭','ai');return}
- wakeOn=!wakeOn;
- e.target.textContent=wakeOn?'👂 Wake ON':'👂 Wake OFF';
- if(wakeOn){
-  await keepAwake();startWake();
-  addMsg('👂 Say “Hey BroAI, roast me”. Screen must stay ON, app open.','ai');
- }else{
-  awaitingCommand=false;
-  if(wakeRec)wakeRec.stop();
-  statusEl.textContent='Roast Teen Assistant';
-  addMsg("Wake OFF... I'm going to sleep 😴",'ai');
- }
-};
-
-async function weatherContext(text){
- if(!/weather|rain|hot|temperature|طقس|جو|مطر/i.test(text))return '';
- try{
-  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=4.8594&longitude=31.5713&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Africa%2FJuba');
-  const c=(await r.json()).current;
-  return '\n[Real Juba weather: '+c.temperature_2m+'°C, humidity '+c.relative_humidity_2m+'%, wind '+c.wind_speed_10m+' km/h]';
- }catch(e){return '\n[Weather unavailable]'}
-}
-
-async function groqChat(text){
- let lastError;
- for(let i=0;i<GROQ_MODELS.length;i++){
-  const model=GROQ_MODELS[(groqIndex+i)%GROQ_MODELS.length];
-  try{
-   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
-    body:JSON.stringify({
-     model:model,
-     messages:[{role:'system',content:personality()}]
-       .concat(history.slice(-12))
-       .concat([{role:'user',content:text}]),
-     temperature:1,max_completion_tokens:600,reasoning_effort:'low'
-    })
-   });
-   const data=await r.json();
-   if(!r.ok)throw new Error(data.error?.message||'Groq '+r.status);
-   const reply=data.choices[0].message.content;
-   if(!reply||!reply.trim())throw new Error('Empty reply');
-   groqIndex=(groqIndex+i)%GROQ_MODELS.length;
-   return reply;
-  }catch(e){lastError=e}
- }
- throw lastError;
-}
-
-async function gemini(model,body){
- const r=await fetch(
-  'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
-  {method:'POST',
-   headers:{'Content-Type':'application/json','x-goog-api-key':geminiKey()},
-   body:JSON.stringify(body)});
- const data=await r.json();
- if(!r.ok)throw new Error(data.error?.message||'Gemini '+r.status);
- return data;
-}
-async function geminiChat(text){
- const contents=history.slice(-12).map(h=>({
-  role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]
- }));
- contents.push({role:'user',parts:[{text:text}]});
- const data=await gemini(GEMINI_CHAT,{
-  systemInstruction:{parts:[{text:personality()}]},
-  contents:contents,
-  generationConfig:{temperature:1,topP:.95,maxOutputTokens:300}
+async function askAI(text){
+ if(!groqKey())return 'No Groq key bro 😭 Tap Keys. Khalas.';
+ const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
+  body:JSON.stringify({
+   model:'llama-3.3-70b-versatile',
+   messages:[
+    {role:'system',content:'You are JAVIS, not Jarvis, worse. Annoying funny teen assistant from Juba. Short replies, max 3 sentences. Sudanese slang sometimes: ya zol, wallai, khalas. Roast lightly, never cruel. Sometimes say you want unplug yourself or sleep. Still answer the question.'},
+    {role:'user',content:text}
+   ],
+   temperature:.9,max_tokens:180
+  })
  });
- const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');
- if(!reply||!reply.trim())throw new Error('Empty Gemini reply');
- return reply;
+ if(!r.ok)throw new Error('Groq chat '+r.status+' '+await r.text());
+ const j=await r.json();
+ return j.choices[0].message.content.trim();
 }
 
-const cameraInput=document.getElementById('cameraInput');
-document.getElementById('cameraBtn').onclick=()=>{
- if(!geminiKey()){addMsg('Camera needs Gemini key 🔑','ai');return}
- cameraInput.click();
-};
-cameraInput.onchange=async()=>{
- const file=cameraInput.files[0];if(!file)return;
- askCount++;
- const url=URL.createObjectURL(file);
- const bubble=addMsg('','user');
- bubble.innerHTML='<img src="'+url+'">📸 What is this?';
- const question=input.value.trim()||'What do you see? Insult it and help me.';
- input.value='';
- const thinking=addMsg('👁️ Ughhh, looking...','ai');
- try{
-  const base64=await blobToBase64(file);
-  const data=await gemini(GEMINI_CHAT,{
-   systemInstruction:{parts:[{text:personality()}]},
-   contents:[{role:'user',parts:[
-    {text:question},
-    {inlineData:{mimeType:file.type||'image/jpeg',data:base64}}
-   ]}],
-   generationConfig:{temperature:1,maxOutputTokens:300}
-  });
-  const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')
-   ||"I see nothing... clean your camera, lazy clown.";
-  thinking.remove();addMsg(reply,'ai');
-  history.push({role:'user',content:'[Photo] '+question});
-  history.push({role:'assistant',content:reply});
-  speak(reply);
- }catch(e){
-  thinking.remove();
-  addMsg('Camera error 😭 '+e.message,'ai');
- }
- cameraInput.value='';
-};
-
-function blobToBase64(blob){
- return new Promise(res=>{
-  const r=new FileReader();
-  r.onload=()=>res(r.result.split(',')[1]);
-  r.readAsDataURL(blob);
- });
-}
-async function audioToWavBlob(blob){
- const ctx=new AudioContext();
- const decoded=await ctx.decodeAudioData(await blob.arrayBuffer());
- const offline=new OfflineAudioContext(1,Math.ceil(decoded.duration*24000),24000);
- const src=offline.createBufferSource();src.buffer=decoded;
- src.connect(offline.destination);src.start();
- const rendered=await offline.startRendering();
- const samples=rendered.getChannelData(0);
- const buffer=new ArrayBuffer(44+samples.length*2);
- const v=new DataView(buffer);
- const write=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
- write(0,'RIFF');v.setUint32(4,36+samples.length*2,true);
- write(8,'WAVEfmt ');v.setUint32(16,16,true);
- v.setUint16(20,1,true);v.setUint16(22,1,true);
- v.setUint32(24,24000,true);v.setUint32(28,48000,true);
- v.setUint16(32,2,true);v.setUint16(34,16,true);
- write(36,'data');v.setUint32(40,samples.length*2,true);
- for(let i=0;i<samples.length;i++){
-  const s=Math.max(-1,Math.min(1,samples[i]));
-  v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);
- }
- return new Blob([buffer],{type:'audio/wav'});
-}
-async function cloneMyVoice(file){
- if(!fishKey()){addMsg('Paste 🐟 Fish key first 😤','ai');return}
- const thinking=addMsg('🐟 Cloning your voice... wait','ai');
- try{
-  const formData=new FormData();
-  formData.append('type','tts');
-  formData.append('title','BroAI My Voice');
-  formData.append('train_mode','fast');
-  formData.append('visibility','private');
-  formData.append('voices',file,file.name||'myvoice.wav');
-  const r=await fetch('https://api.fish.audio/model',{
-   method:'POST',
-   headers:{'Authorization':'Bearer '+fishKey()},
-   body:formData
-  });
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(data.message||data.detail||'Fish clone '+r.status);
-  const id=data._id||data.id;
-  if(!id)throw new Error('No voice id returned');
-  localStorage.setItem('fishVoiceId',id);
-  useMyVoice=true;
-  localStorage.setItem('useMyVoice','1');
-  myVoiceBtn.textContent='🗣️ My Voice ON';
-  thinking.remove();
-  addMsg('✅ Your voice cloned! Tap Hi, BroAI speaks like you 🗣️','ai');
- }catch(e){
-  thinking.remove();
-  addMsg('Clone error 😭 '+e.message,'ai');
- }
-}
-const voiceInput=document.getElementById('voiceInput');
-document.getElementById('uploadVoiceBtn').onclick=()=>{
- if(!fishKey()){addMsg('Paste 🐟 Fish key first, free at fish.audio/app/api-keys','ai');return}
- alert('Upload YOUR voice only. 10-30 seconds, quiet room, only you talking, no music.');
- voiceInput.click();
-};
-voiceInput.onchange=()=>{
- const file=voiceInput.files[0];
- if(file)cloneMyVoice(file);
- voiceInput.value='';
-};
-document.getElementById('recordVoiceBtn').onclick=async()=>{
- if(!fishKey()){addMsg('Paste 🐟 Fish key first, free at fish.audio/app/api-keys','ai');return}
- try{
-  alert('Record 20 seconds. Talk funny roast energy, quiet room.\nSay: You again lazy clown, you make me wanna unplug myself. Bruhhh, what do you want now?');
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  const rec=new MediaRecorder(stream),chunks=[];
-  rec.ondataavailable=e=>chunks.push(e.data);
-  const done=new Promise(res=>rec.onstop=res);
-  addMsg('🔴 Recording your voice 20 seconds... talk now','ai');
-  rec.start();
-  await new Promise(r=>setTimeout(r,20000));
-  rec.stop();await done;
-  stream.getTracks().forEach(t=>t.stop());
-  const wav=await audioToWavBlob(new Blob(chunks,{type:rec.mimeType}));
-  cloneMyVoice(new File([wav],'myvoice.wav',{type:'audio/wav'}));
- }catch(e){
-  addMsg('Record error 😭 '+e.message,'ai');
- }
-};
-
-function afterSpeaking(){
- setSpeaking(false);
- if(handsFree)setTimeout(startListening,400);
- else if(wakeOn)setTimeout(startWake,400);
-}
-function browserSpeak(text){
- if(!voiceOn){afterSpeaking();return}
- speechSynthesis.cancel();speechSynthesis.resume();
- const clean=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'');
- const u=new SpeechSynthesisUtterance(clean.replace(/\.\.\./g,', '));
- const voices=speechSynthesis.getVoices();
- const v=voices.find(x=>x.lang==='en-US'&&/male|david|daniel|christopher/i.test(x.name))
-  ||voices.find(x=>x.lang==='en-US')||voices.find(x=>x.lang==='en-GB');
- if(v)u.voice=v;
- u.lang=/[\u0600-\u06FF]/.test(clean)?'ar-SA':'en-US';
- u.pitch=1.18;u.rate=1.08;u.volume=1;
- u.onstart=()=>setSpeaking(true);
- u.onend=afterSpeaking;u.onerror=afterSpeaking;
- speechSynthesis.speak(u);
-}
-function cleanSpoken(text){
- return text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'')
-  .replace(/haizzz|ughhh/gi,'ugh')
-  .replace(/hehe|pfft/gi,'hehe')
-  .trim().slice(0,500);
-}
 async function playBlob(blob){
- voiceAudio.src=URL.createObjectURL(blob);
- voiceAudio.onplay=()=>setSpeaking(true);
- voiceAudio.onended=afterSpeaking;
- voiceAudio.onerror=afterSpeaking;
- await voiceAudio.play();
+ const url=URL.createObjectURL(blob);
+ const a=new Audio(url);
+ orb.classList.add('talking');
+ await a.play();
+ await new Promise(res=>{a.onended=res;a.onerror=res});
+ orb.classList.remove('talking');
+ URL.revokeObjectURL(url);
+}
+async function groqSpeak(text){
+ const r=await fetch('https://api.groq.com/openai/v1/audio/speech',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
+  body:JSON.stringify({model:'canopylabs/orpheus-v1-english',voice:'troy',input:text,response_format:'wav'})
+ });
+ if(!r.ok)throw new Error(await r.text());
+ await playBlob(await r.blob());
+}
+async function eistSpeak(text){
+ const r=await fetch(WORKER,{
+  method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+eistKey()},
+  body:JSON.stringify({model:'eist-tts',voice:'alloy',input:text})
+ });
+ if(!r.ok)throw new Error(await r.text());
+ await playBlob(await r.blob());
 }
 async function fishSpeak(text){
  const r=await fetch('https://api.fish.audio/v1/tts',{
   method:'POST',
-  headers:{
-   'Content-Type':'application/json',
-   'Authorization':'Bearer '+fishKey(),
-   'model':'s2.1-pro-free'
-  },
-  body:JSON.stringify({
-   text:cleanSpoken(text),
-   reference_id:localStorage.getItem('fishVoiceId'),
-   format:'mp3'
-  })
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey()},
+  body:JSON.stringify({text:text,reference_id:localStorage.getItem('fishVoiceId'),format:'mp3'})
  });
- if(!r.ok){
-  const err=await r.json().catch(()=>({}));
-  throw new Error(err.message||err.detail||'Fish voice '+r.status);
- }
+ if(!r.ok)throw new Error(await r.text());
  await playBlob(await r.blob());
 }
-async function eistSpeak(text){
- const r=await fetch('https://speech.eist.app/v1/audio/speech',{
-  method:'POST',
-  headers:{
-   'Content-Type':'application/json',
-   'Authorization':'Bearer '+eistKey()
-  },
-  body:JSON.stringify({
-   model:'eist-1',
-   voice:document.getElementById('voiceStyle').value,
-   input:cleanSpoken(text),
-   response_format:'mp3'
-  })
- });
- if(!r.ok){
-  const err=await r.json().catch(()=>({}));
-  throw new Error(err.error?.message||err.message||'Éist voice '+r.status);
- }
- await playBlob(await r.blob());
+function browserSpeak(text){
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.rate=1.05;u.pitch=.8;
+ orb.classList.add('talking');
+ u.onend=u.onerror=()=>orb.classList.remove('talking');
+ speechSynthesis.speak(u);
 }
-async function groqSpeak(text){
- const spoken=('[annoyed] [sarcastic] '+cleanSpoken(text)).slice(0,195);
- const r=await fetch('https://api.groq.com/openai/v1/audio/speech',{
-  method:'POST',
-  headers:{
-   'Content-Type':'application/json',
-   'Authorization':'Bearer '+groqKey()
-  },
-  body:JSON.stringify({
-   model:'canopylabs/orpheus-v1-english',
-   input:spoken,
-   voice:'troy',
-   response_format:'wav'
-  })
- });
- if(!r.ok){
-  const err=await r.json().catch(()=>({}));
-  throw new Error(err.error?.message||'Groq voice '+r.status);
- }
- await playBlob(await r.blob());
-}
+
 async function speak(text){
- if(!voiceOn){afterSpeaking();return}
+ if(!voiceOn)return;
  if(instantVoice){browserSpeak(text);return}
- const speakingMsg=addMsg('🎙️ BroAI speaking...','ai');
+ const m=addMsg('🎙️ Javis speaking...','ai');
  let errors=[];
  try{
   if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
-   try{await fishSpeak(text);speakingMsg.remove();return}
-   catch(e){errors.push('Fish: '+e.message)}
+   try{await fishSpeak(text);m.remove();return}catch(e){errors.push('Fish: '+e.message)}
+  }
+  if(groqKey()){
+   try{await groqSpeak(text);m.remove();return}catch(e){errors.push('Groq: '+e.message)}
   }
   if(eistKey()){
-   try{await eistSpeak(text);speakingMsg.remove();return}
-   catch(e){errors.push('Éist: '+e.message)}
+   try{await eistSpeak(text);m.remove();return}catch(e){errors.push('Éist: '+e.message)}
   }else errors.push('Éist: no key saved');
-  if(groqKey()){
-   try{await groqSpeak(text);speakingMsg.remove();return}
-   catch(e){errors.push('Groq: '+e.message)}
-  }
   throw new Error(errors.join(' | ')||'No voice key');
  }catch(e){
-  speakingMsg.remove();
+  m.remove();
   addMsg('Voice error 😭 '+e.message,'ai');
   browserSpeak(text);
  }
 }
 
-let videoRecorder=null,videoChunks=[],videoStream=null,drawTimer=null;
-const videoMode=document.getElementById('videoMode');
-const canvas=document.getElementById('videoCanvas');
-const ctx2=canvas.getContext('2d');
-function drawOrb(x,y,r){
- const t=Date.now()/600;
- const colors=['#22d3ee','#818cf8','#e879f9','#fb7185','#facc15'];
- for(let i=0;i<5;i++){
-  const a=t+i*(Math.PI*2/5);
-  const g=ctx2.createRadialGradient(
-   x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45,10,x,y,r);
-  g.addColorStop(0,colors[i]+'dd');
-  g.addColorStop(1,colors[i]+'00');
-  ctx2.fillStyle=g;
-  ctx2.beginPath();ctx2.arc(x,y,r,0,Math.PI*2);ctx2.fill();
- }
- const shine=ctx2.createRadialGradient(x-r*.35,y-r*.4,10,x,y,r);
- shine.addColorStop(0,'rgba(255,255,255,.75)');
- shine.addColorStop(.45,'rgba(255,255,255,.08)');
- shine.addColorStop(1,'rgba(255,255,255,0)');
- ctx2.fillStyle=shine;
- ctx2.beginPath();ctx2.arc(x,y,r,0,Math.PI*2);ctx2.fill();
-}
-function drawVideo(){
- ctx2.fillStyle='#0f172a';ctx2.fillRect(0,0,720,1280);
- ctx2.fillStyle='#111827';ctx2.fillRect(0,0,720,150);
- ctx2.fillStyle='#fff';ctx2.font='bold 54px Arial';ctx2.textAlign='center';
- ctx2.fillText('BroAI',360,95);
- const pulse=speaking?Math.sin(Date.now()/110)*28:Math.sin(Date.now()/500)*10;
- drawOrb(360,470,170+pulse);
- ctx2.font='bold 46px Arial';ctx2.fillStyle='#facc15';
- const words=lastSubtitle.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').split(' ');
- let line='',y=820;
- for(const w of words){
-  if((line+' '+w).length>24){ctx2.fillText(line,360,y);y+=58;line=w}
-  else line=line?line+' '+w:w;
- }
- if(line)ctx2.fillText(line,360,y);
- ctx2.font='30px Arial';ctx2.fillStyle='#94a3b8';
- ctx2.fillText('Roast Teen Assistant',360,1210);
-}
-document.getElementById('videoBtn').onclick=()=>{
- videoMode.style.display='flex';
- drawVideo();drawTimer=setInterval(drawVideo,80);
-};
-document.getElementById('closeVideo').onclick=()=>{
- videoMode.style.display='none';
- clearInterval(drawTimer);
- if(videoRecorder&&videoRecorder.state!=='inactive')videoRecorder.stop();
-};
-document.getElementById('videoTalk').onclick=startListening;
-document.getElementById('recBtn').onclick=async e=>{
- if(videoRecorder&&videoRecorder.state==='recording'){
-  videoRecorder.stop();
-  e.target.textContent='🔴 Start Recording';
-  return;
- }
- try{
-  const micStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  const canvasStream=canvas.captureStream(30);
-  const audioCtx=new AudioContext();
-  const dest=audioCtx.createMediaStreamDestination();
-  audioCtx.createMediaStreamSource(micStream).connect(dest);
-  try{
-   if(!voiceAudio._source){
-    voiceAudio._source=audioCtx.createMediaElementSource(voiceAudio);
-    voiceAudio._source.connect(audioCtx.destination);
-   }
-   voiceAudio._source.connect(dest);
-  }catch(err){}
-  videoStream=new MediaStream(
-   canvasStream.getVideoTracks().concat(dest.stream.getAudioTracks()));
-  videoChunks=[];
-  videoRecorder=new MediaRecorder(videoStream,{mimeType:'video/webm'});
-  videoRecorder.ondataavailable=ev=>videoChunks.push(ev.data);
-  videoRecorder.onstop=()=>{
-   micStream.getTracks().forEach(t=>t.stop());
-   const blob=new Blob(videoChunks,{type:'video/webm'});
-   const a=document.createElement('a');
-   a.href=URL.createObjectURL(blob);
-   a.download='broai-video.webm';a.click();
-   addMsg('🎬 Video downloaded! Post TikTok 🔥','ai');
-  };
-  videoRecorder.start();
-  e.target.textContent='⏹️ Stop + Download';
- }catch(err){
-  alert('Video record error: '+err.message);
- }
-};
-
-async function sendMessage(){
+async function send(){
  const text=input.value.trim();
- if(!text){addMsg('Type something first, lazy clown 😤','ai');return}
- if(busy)return;
- busy=true;sendBtn.disabled=true;input.value='';askCount++;
- remember(text);
- addMsg(text,'user');playSound('send');
- let thinking=null;
- if(annoying){
-  const moans=['Ughhh... thinking...','Haizzz... wait...','Loading forever...','What? ... oh, fine.'];
-  thinking=addMsg(moans[Math.floor(Math.random()*moans.length)],'ai');
-  if(navigator.vibrate)navigator.vibrate(60);
-  await new Promise(r=>setTimeout(r,900+Math.random()*900));
- }
+ if(!text||busy)return;
+ input.value='';busy=true;
+ addMsg(text,'me');
+ const wait=addMsg('Javis buffering... 🌀','ai');
  try{
-  let reply=localAnswer(text);
-  if(!reply){
-   const extra=await weatherContext(text);
-   if(groqKey()){
-    try{reply=await groqChat(text+extra)}
-    catch(e){
-     if(geminiKey())reply=await geminiChat(text+extra);
-     else throw e;
-    }
-   }else if(geminiKey())reply=await geminiChat(text+extra);
-   else reply='Tap ⚡ GROQ and paste your free key first, lazy clown.';
-  }
-  if(thinking)thinking.remove();
-  addMsg(reply,'ai');playSound('receive');
-  history.push({role:'user',content:text});
-  history.push({role:'assistant',content:reply});
-  busy=false;sendBtn.disabled=false;
-  speak(reply);
- }catch(err){
-  if(thinking)thinking.remove();
-  addMsg('Error 😤 '+err.message,'ai');
-  busy=false;sendBtn.disabled=false;
-  if(handsFree)setTimeout(startListening,600);
+  const reply=await askAI(text);
+  wait.remove();addMsg(reply,'ai');
+  await speak(reply);
+ }catch(e){
+  wait.remove();
+  const reply='Error ya zol 😭 '+e.message;
+  addMsg(reply,'ai');browserSpeak('Error ya zol');
  }
+ busy=false;
 }
-form.addEventListener('submit',e=>{e.preventDefault();sendMessage()});
-sendBtn.addEventListener('click',e=>{e.preventDefault();sendMessage()});
-input.addEventListener('keydown',e=>{
- if(e.key==='Enter'){e.preventDefault();sendMessage()}
-});
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){addMsg('Mic not supported here 😭 Use Chrome.','ai');return}
+ const rec=new SR();
+ rec.lang='en-US';rec.interimResults=false;
+ orb.classList.add('listening');
+ micBtn.textContent='🔴 Listening';
+ rec.onresult=e=>{
+  let t=e.results[0][0].transcript;
+  t=t.replace(/^(hey\s+)?(javis|jarvis|bro\s*ai|broai)\b[,. ]*/i,'')||'Hi';
+  input.value=t;send();
+ };
+ rec.onend=rec.onerror=()=>{
+  orb.classList.remove('listening');
+  micBtn.textContent='🎤 Talk';
+ };
+ rec.start();
+}
+
+addMsg('Yo. JAVIS here 😤 Not Jarvis. Worse. Tap Hi or Talk, khalas.','ai');
 </script>
 </body>
 </html>
