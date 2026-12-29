@@ -63,7 +63,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v105</div>
+<div class="status"><span class="dot"></span>Online · v106</div>
 </header>
 <p class="sub">Not Jarvis. Worse.</p>
 <div class="videoBrand">JAVIS</div>
@@ -167,7 +167,7 @@ async function fetchHumanBlob(text){
  }
  if(groqKey()){
   try{
-   const r=await fetch('https://api.groq.com/openai/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},body:JSON.stringify({model:'canopylabs/orpheus-v1-english',voice:'troy',input:text,response_format:'mp3'})});
+   const r=await fetch('https://api.groq.com/openai/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},body:JSON.stringify({model:'canopylabs/orpheus-v1-english',voice:'troy',input:text,response_format:'wav'})});
    if(!r.ok)throw new Error(await r.text());
    return await r.blob();
   }catch(e){errors.push('Groq: '+e.message)}
@@ -188,7 +188,7 @@ function enqueueSentence(text,msg){
  playChain=playChain.then(async()=>{
   try{await playBlob(await blobPromise,msg)}
   catch(e){
-   addMsg('Human voice error stupid. '+e.message,'ai');
+   console.log(e.message);
    queueSpeak(text,msg);
   }
  });
@@ -384,7 +384,7 @@ async function uploadClone(blob){
   speakText('Ugh. Now I speak like you, stupid.',m);
  }catch(e){setMsg(m,'Clone failed stupid. '+e.message)}
 }
-addMsg('Ugh. JAVIS v105. What you want, stupid.','ai');
+addMsg('Ugh. JAVIS v106. What you want, stupid.','ai');
 </script>
 </body>
 </html>
