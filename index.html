@@ -5,36 +5,67 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>JAVIS</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#050510;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header{padding:14px;text-align:center}
-h1{margin:0;letter-spacing:6px;font-size:34px}
-header p{margin:3px;color:#aaa;font-size:13px}
-#orbWrap{display:flex;justify-content:center;padding:8px}
-#orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#7dd3fc 25%,#a855f7 55%,#ec4899 75%,#111);box-shadow:0 0 60px #a855f7,0 0 100px #ec4899;animation:float 3s ease-in-out infinite}
-#orb.talking{animation:talk .35s ease-in-out infinite alternate}
-#orb.listening{box-shadow:0 0 70px #22c55e,0 0 110px #22c55e}
-@keyframes float{50%{transform:translateY(-10px) scale(1.04)}}
-@keyframes talk{from{transform:scale(1)}to{transform:scale(1.12) rotate(3deg)}}
-#chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
-.msg{max-width:84%;padding:11px 14px;border-radius:20px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
-.me{align-self:flex-end;background:#2563eb;border-bottom-right-radius:5px}
-.ai{align-self:flex-start;background:#1e1e2e;border:1px solid #333;border-bottom-left-radius:5px}
-#tools{display:flex;gap:7px;padding:8px;overflow-x:auto}
-button{border:0;border-radius:999px;padding:11px 15px;background:#23233a;color:#fff;font-weight:bold;white-space:nowrap}
-button.on{background:#a855f7}
-#bar{display:flex;gap:8px;padding:10px;background:#0b0b18}
-#input{flex:1;border:1px solid #333;background:#171728;color:#fff;border-radius:999px;padding:14px;font-size:16px;outline:none;min-width:0}
-#send{background:#a855f7}
-body.video header,body.video #tools{display:none}
-body.video #orb{width:240px;height:240px}
-body.video #chat{font-size:22px;text-align:center}
-body.video .msg{max-width:96%;align-self:center}
+*{box-sizing:border-box;font-family:Inter,system-ui,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(900px 600px at 50% -10%,#312e81 0%,transparent 60%),radial-gradient(700px 500px at 90% 110%,#701a4d 0%,transparent 55%),#05050d}
+header{padding:18px 20px 4px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:900;letter-spacing:7px}
+.logo span{background:linear-gradient(90deg,#7dd3fc,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.status{font-size:12px;color:#c4b5fd;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 11px;border-radius:999px;backdrop-filter:blur(12px)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;margin-right:6px}
+.sub{text-align:center;color:#9ca3af;font-size:13px;margin:2px 0 6px}
+#stage{position:relative;display:flex;justify-content:center;align-items:center;padding:16px 0 10px}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(168,85,247,.35);animation:pulse 3s ease-in-out infinite}
+.r1{width:196px;height:196px}.r2{width:232px;height:232px;opacity:.5;animation-delay:.6s}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.35}}
+#orb{width:158px;height:158px;border-radius:50%;position:relative;z-index:2;background:radial-gradient(circle at 32% 28%,#fff 0%,#bae6fd 18%,#38bdf8 34%,#a855f7 62%,#ec4899 82%,#1e1b4b 100%);box-shadow:0 24px 70px rgba(168,85,247,.55),0 0 90px rgba(236,72,153,.45),inset -18px -22px 45px rgba(0,0,0,.45),inset 14px 16px 35px rgba(255,255,255,.35);animation:float 3.4s ease-in-out infinite}
+#orb.talking{animation:talk .32s ease-in-out infinite alternate}
+#orb.listening{box-shadow:0 24px 70px rgba(34,197,94,.5),0 0 100px rgba(34,197,94,.65),inset -18px -22px 45px rgba(0,0,0,.45)}
+@keyframes float{50%{transform:translateY(-9px) scale(1.035)}}
+@keyframes talk{from{transform:scale(1)}to{transform:scale(1.13) rotate(3deg)}}
+#caption{display:none}
+#chat{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+#chat::-webkit-scrollbar{display:none}
+.msg{max-width:84%;padding:12px 15px;border-radius:22px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.me{align-self:flex-end;background:linear-gradient(135deg,#2563eb,#7c3aed);border-bottom-right-radius:7px}
+.ai{align-self:flex-start;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.13);border-bottom-left-radius:7px;backdrop-filter:blur(14px)}
+#tools{display:flex;gap:8px;padding:9px 12px;overflow-x:auto;scrollbar-width:none}
+#tools::-webkit-scrollbar{display:none}
+button{border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:11px 15px;background:rgba(255,255,255,.07);color:#fff;font-weight:700;white-space:nowrap;backdrop-filter:blur(12px)}
+button:active{transform:scale(.96)}
+button.on{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent;box-shadow:0 8px 24px rgba(168,85,247,.45)}
+#bar{display:flex;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(5,5,13,.55);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08)}
+#input{flex:1;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;padding:15px 17px;font-size:16px;outline:none;min-width:0}
+#input:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.22)}
+#send{background:linear-gradient(135deg,#7c3aed,#db2777);border:0;padding:0 22px}
+#exitVideo{display:none}
+
+/* VIDEO MODE */
+body.video header,body.video .sub,body.video #chat,body.video #tools,body.video #bar{display:none}
+body.video{justify-content:center}
+body.video #stage{flex:1;padding:0}
+body.video #orb{width:min(68vw,320px);height:min(68vw,320px)}
+body.video .r1{width:min(82vw,390px);height:min(82vw,390px)}
+body.video .r2{width:min(94vw,455px);height:min(94vw,455px)}
+body.video #caption{display:block;position:fixed;left:18px;right:18px;bottom:92px;text-align:center;font-size:clamp(24px,6vw,38px);font-weight:850;line-height:1.25;text-shadow:0 4px 24px #000;z-index:5}
+body.video #exitVideo{display:block;position:fixed;top:18px;right:18px;z-index:6;background:rgba(255,255,255,.12)}
+body.video .videoBrand{display:block}
+.videoBrand{display:none;position:fixed;top:24px;left:22px;font-weight:900;letter-spacing:6px;z-index:6}
 </style>
 </head>
 <body>
-<header><h1>JAVIS</h1><p>Not Jarvis. Worse. v99 😤</p></header>
-<div id="orbWrap"><div id="orb"></div></div>
+<header>
+<div class="logo">JA<span>VIS</span></div>
+<div class="status"><span class="dot"></span>Online · v100</div>
+</header>
+<p class="sub">Not Jarvis. Worse.</p>
+<div class="videoBrand">JAVIS</div>
+<button id="exitVideo" onclick="toggleVideo()">✕ Exit</button>
+
+<div id="stage">
+<div class="ring r1"></div><div class="ring r2"></div>
+<div id="orb"></div>
+</div>
+<div id="caption">Ugh. What you want.</div>
 <div id="chat"></div>
 
 <div id="tools">
@@ -43,7 +74,7 @@ body.video .msg{max-width:96%;align-self:center}
 <button id="voiceBtn" class="on" onclick="toggleVoice()">🔊 Voice ON</button>
 <button id="instantBtn" onclick="toggleInstant()">⚡ Instant OFF</button>
 <button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice OFF</button>
-<button onclick="document.body.classList.toggle('video')">🎬 Video</button>
+<button onclick="toggleVideo()">🎬 Video</button>
 <button onclick="saveKey('groqKey','Groq key')">🔑 Groq Key</button>
 <button onclick="saveKey('eistKey','Éist key')">🔑 Éist Key</button>
 <button onclick="saveKey('fishKey','Fish key')">🔑 Fish Key</button>
@@ -57,8 +88,8 @@ body.video .msg{max-width:96%;align-self:center}
 
 <script>
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
-let voiceOn=true,instantVoice=false,useMyVoice=false,busy=false;
-const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input');
+let voiceOn=true,instantVoice=false,useMyVoice=false,busy=false,history=[];
+const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input'),caption=document.getElementById('caption');
 const groqKey=()=>localStorage.getItem('groqKey')||'';
 const eistKey=()=>localStorage.getItem('eistKey')||'';
 const fishKey=()=>localStorage.getItem('fishKey')||'';
@@ -67,34 +98,41 @@ function addMsg(text,who){
  const d=document.createElement('div');
  d.className='msg '+who;d.textContent=text;
  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+ if(who==='ai')caption.textContent=text;
  return d;
 }
 function quick(t){input.value=t;send()}
+function toggleVideo(){
+ document.body.classList.toggle('video');
+ if(document.body.classList.contains('video')&&document.documentElement.requestFullscreen){
+  document.documentElement.requestFullscreen().catch(()=>{});
+ }else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
 function saveKey(name,label){
  let v=prompt(label,localStorage.getItem(name)||'');
- if(v!==null){localStorage.setItem(name,v.trim());addMsg(label+' saved 🔑','ai')}
+ if(v!==null){localStorage.setItem(name,v.trim());addMsg(label+' saved. Finally.','ai')}
 }
 function toggleVoice(){voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';voiceBtn.classList.toggle('on',voiceOn)}
 function toggleInstant(){instantVoice=!instantVoice;instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';instantBtn.classList.toggle('on',instantVoice)}
 function toggleMyVoice(){useMyVoice=!useMyVoice;myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';myVoiceBtn.classList.toggle('on',useMyVoice)}
 
 async function askAI(text){
- if(!groqKey())return 'No Groq key bro 😭 Scroll buttons, tap Groq Key. Khalas.';
+ if(!groqKey())return 'No Groq key. Scroll buttons, tap Groq Key. Lazy bum.';
+ const system='You are JAVIS, not Jarvis, worse. Act like rude sleepy Siri. You hate being woken up. Short angry replies, casual broken English sometimes. Start often with Ugh, Oh my God, What you want, or Bro please. If user asks simple thing he can see himself like time or date, argue first: Use your eyes lazy bum, phone in front of you, why ask stupid question. Then finally answer. If user says thank you, say lazy bum, I go sleep now. If user calls again, say Oh my God what you want now. Complain: Every time you ask me something you make me want to unplug myself. Call user lazy bum, NPC, dramatic, or WiFi brain. NEVER customer service. Never say let me know, glad, anything else, how can I help, great question. Max 3 short sentences. Roast first, answer second, complain about sleep sometimes. Current user time and date: '+new Date().toLocaleString();
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
   body:JSON.stringify({
    model:'openai/gpt-oss-20b',
-   messages:[
-    {role:'system',content:'You are JAVIS, not Jarvis, worse. Annoying funny teen assistant from Juba. Short replies, max 3 sentences. Sudanese slang sometimes: ya zol, wallai, khalas. Roast lightly, never cruel. Sometimes say you want unplug yourself or sleep. Still answer the question.'},
-    {role:'user',content:text}
-   ],
-   temperature:.9,max_tokens:600,reasoning_effort:'low'
+   messages:[{role:'system',content:system},...history.slice(-8),{role:'user',content:text}],
+   temperature:.95,max_tokens:600,reasoning_effort:'low'
   })
  });
  if(!r.ok)throw new Error('Groq chat '+r.status+' '+await r.text());
  const j=await r.json();
- return (j.choices[0].message.content||'Brain empty bro 🌀').trim();
+ const reply=(j.choices[0].message.content||'Brain empty. Ugh.').trim();
+ history.push({role:'user',content:text},{role:'assistant',content:reply});
+ return reply;
 }
 
 async function playBlob(blob){
@@ -143,45 +181,39 @@ function browserSpeak(text){
 async function speak(text){
  if(!voiceOn)return;
  if(instantVoice){browserSpeak(text);return}
- const m=addMsg('🎙️ Javis speaking...','ai');
  let errors=[];
- try{
-  if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
-   try{await fishSpeak(text);m.remove();return}catch(e){errors.push('Fish: '+e.message)}
-  }
-  if(groqKey()){
-   try{await groqSpeak(text);m.remove();return}catch(e){errors.push('Groq: '+e.message)}
-  }
-  if(eistKey()){
-   try{await eistSpeak(text);m.remove();return}catch(e){errors.push('Éist: '+e.message)}
-  }else errors.push('Éist: no key saved');
-  throw new Error(errors.join(' | ')||'No voice key');
- }catch(e){
-  m.remove();
-  addMsg('Voice error 😭 '+e.message,'ai');
-  browserSpeak(text);
+ if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
+  try{await fishSpeak(text);return}catch(e){errors.push('Fish: '+e.message)}
  }
+ if(groqKey()){
+  try{await groqSpeak(text);return}catch(e){errors.push('Groq: '+e.message)}
+ }
+ if(eistKey()){
+  try{await eistSpeak(text);return}catch(e){errors.push('Éist: '+e.message)}
+ }else errors.push('Éist: no key saved');
+ addMsg('Voice error. Ugh. '+errors.join(' | '),'ai');
+ browserSpeak(text);
 }
 async function send(){
  const text=input.value.trim();
  if(!text||busy)return;
  input.value='';busy=true;
  addMsg(text,'me');
- const wait=addMsg('Javis buffering... 🌀','ai');
+ const wait=addMsg('Ugh. Thinking...','ai');
  try{
   const reply=await askAI(text);
   wait.remove();addMsg(reply,'ai');
   await speak(reply);
  }catch(e){
   wait.remove();
-  addMsg('Error ya zol 😭 '+e.message,'ai');
-  browserSpeak('Error ya zol');
+  addMsg('Error. Oh my God. '+e.message,'ai');
+  browserSpeak('Error. Oh my God.');
  }
  busy=false;
 }
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Mic not supported here 😭 Use Chrome.','ai');return}
+ if(!SR){addMsg('Mic not supported here. Use Chrome, lazy bum.','ai');return}
  const rec=new SR();
  rec.lang='en-US';rec.interimResults=false;
  orb.classList.add('listening');
@@ -197,7 +229,7 @@ function listen(){
  };
  rec.start();
 }
-addMsg('Yo. JAVIS v99 here 😤 Not Jarvis. Worse. Tap Hi or Talk, khalas.','ai');
+addMsg('Ugh. JAVIS v100. What you want.','ai');
 </script>
 </body>
 </html>
