@@ -15,9 +15,27 @@ header{flex:none;padding:10px 12px;background:#111827;color:#fff;display:flex;ju
 header b{font-size:22px}header small{display:block;color:#94a3b8}
 button{border:0;border-radius:12px;padding:10px 12px;font-weight:900;cursor:pointer}
 .keyBtn{background:#facc15}
-#avatar{flex:none;text-align:center;font-size:54px;padding:4px;background:#111827}
-#avatar.speaking{animation:bounce .35s infinite alternate}
-@keyframes bounce{from{transform:scale(1)}to{transform:scale(1.15) rotate(-3deg)}}
+#avatarWrap{flex:none;display:flex;justify-content:center;padding:10px;background:#111827}
+#avatar{position:relative;width:92px;height:92px;border-radius:50%;
+ background:conic-gradient(from 0deg,#22d3ee,#818cf8,#e879f9,#fb7185,#facc15,#22d3ee);
+ filter:blur(1px) saturate(1.4);
+ box-shadow:0 0 35px #818cf8,0 0 70px #e879f966,inset 0 0 25px #ffffff88;
+ animation:orbSpin 7s linear infinite,orbBreath 2.6s ease-in-out infinite}
+#avatar::before{content:'';position:absolute;inset:9px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#ffffffcc,transparent 42%),
+ conic-gradient(from 180deg,#38bdf8,#a78bfa,#f472b6,#38bdf8);
+ filter:blur(5px);animation:orbSpinReverse 5s linear infinite}
+#avatar::after{content:'';position:absolute;inset:-13px;border-radius:50%;
+ border:2px solid #818cf855;animation:orbRing 2.6s ease-out infinite}
+#avatar.speaking{animation:orbSpin 1.4s linear infinite,orbTalk .32s ease-in-out infinite alternate;
+ box-shadow:0 0 50px #e879f9,0 0 95px #22d3ee88,inset 0 0 30px #ffffffaa}
+#avatar.speaking::before{animation:orbSpinReverse 1s linear infinite}
+#avatar.speaking::after{border-color:#e879f988;animation:orbRing .7s ease-out infinite}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+@keyframes orbSpinReverse{to{transform:rotate(-360deg)}}
+@keyframes orbBreath{0%,100%{scale:1}50%{scale:1.07}}
+@keyframes orbTalk{from{scale:1}to{scale:1.18}}
+@keyframes orbRing{from{transform:scale(.82);opacity:.9}to{transform:scale(1.22);opacity:0}}
 #controls{flex:none;display:flex;gap:8px;padding:9px 12px;background:#111827;overflow-x:auto}
 #controls button,#controls select{background:#334155;color:#fff;white-space:nowrap;border:0;border-radius:12px;padding:10px;font-weight:800}
 #chat{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -42,14 +60,14 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 <body>
 
 <header>
- <div><b>😤 BroAI</b><small id="status">Roast Teen Assistant</small></div>
+ <div><b>BroAI</b><small id="status">Roast Teen Assistant</small></div>
  <div>
   <button type="button" class="keyBtn" id="groqKeyBtn">⚡ GROQ</button>
   <button type="button" class="keyBtn" id="eistKeyBtn">🎙️ ÉIST</button>
   <button type="button" class="keyBtn" id="keyBtn">🔑 GEMINI</button>
  </div>
 </header>
-<div id="avatar">😤</div>
+<div id="avatarWrap"><div id="avatar"></div></div>
 
 <div id="controls">
  <button type="button" id="annoyToggle">😤 Annoying ON</button>
@@ -223,7 +241,6 @@ function quickAsk(t){input.value=t;sendMessage()}
 function setSpeaking(on){
  speaking=on;
  avatar.classList.toggle('speaking',on);
- avatar.textContent=on?'🗣️':'😤';
  statusEl.textContent=on?'BroAI speaking...':(wakeOn?'👂 Listening for BroAI':'Roast Teen Assistant');
 }
 document.addEventListener('click',()=>{
@@ -707,21 +724,21 @@ async function speak(text){
  if(!voiceOn){afterSpeaking();return}
  if(instantVoice){browserSpeak(text);return}
  const speakingMsg=addMsg('🎙️ BroAI speaking...','ai');
- let lastError=null;
+ let errors=[];
  try{
   if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
    try{await fishSpeak(text);speakingMsg.remove();return}
-   catch(e){lastError=e}
+   catch(e){errors.push('Fish: '+e.message)}
   }
   if(eistKey()){
    try{await eistSpeak(text);speakingMsg.remove();return}
-   catch(e){lastError=e}
-  }
+   catch(e){errors.push('Éist: '+e.message)}
+  }else errors.push('Éist: no key saved');
   if(groqKey()){
    try{await groqSpeak(text);speakingMsg.remove();return}
-   catch(e){lastError=e}
+   catch(e){errors.push('Groq: '+e.message)}
   }
-  throw lastError||new Error('No voice key');
+  throw new Error(errors.join(' | ')||'No voice key');
  }catch(e){
   speakingMsg.remove();
   addMsg('Voice error 😭 '+e.message,'ai');
@@ -733,14 +750,32 @@ let videoRecorder=null,videoChunks=[],videoStream=null,drawTimer=null;
 const videoMode=document.getElementById('videoMode');
 const canvas=document.getElementById('videoCanvas');
 const ctx2=canvas.getContext('2d');
+function drawOrb(x,y,r){
+ const t=Date.now()/600;
+ const colors=['#22d3ee','#818cf8','#e879f9','#fb7185','#facc15'];
+ for(let i=0;i<5;i++){
+  const a=t+i*(Math.PI*2/5);
+  const g=ctx2.createRadialGradient(
+   x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45,10,x,y,r);
+  g.addColorStop(0,colors[i]+'dd');
+  g.addColorStop(1,colors[i]+'00');
+  ctx2.fillStyle=g;
+  ctx2.beginPath();ctx2.arc(x,y,r,0,Math.PI*2);ctx2.fill();
+ }
+ const shine=ctx2.createRadialGradient(x-r*.35,y-r*.4,10,x,y,r);
+ shine.addColorStop(0,'rgba(255,255,255,.75)');
+ shine.addColorStop(.45,'rgba(255,255,255,.08)');
+ shine.addColorStop(1,'rgba(255,255,255,0)');
+ ctx2.fillStyle=shine;
+ ctx2.beginPath();ctx2.arc(x,y,r,0,Math.PI*2);ctx2.fill();
+}
 function drawVideo(){
  ctx2.fillStyle='#0f172a';ctx2.fillRect(0,0,720,1280);
  ctx2.fillStyle='#111827';ctx2.fillRect(0,0,720,150);
  ctx2.fillStyle='#fff';ctx2.font='bold 54px Arial';ctx2.textAlign='center';
- ctx2.fillText('😤 BroAI',360,95);
- const bounce=speaking?Math.sin(Date.now()/120)*18:0;
- ctx2.font='300px Arial';
- ctx2.fillText(speaking?'🗣️':'😤',360,560+bounce);
+ ctx2.fillText('BroAI',360,95);
+ const pulse=speaking?Math.sin(Date.now()/110)*28:Math.sin(Date.now()/500)*10;
+ drawOrb(360,470,170+pulse);
  ctx2.font='bold 46px Arial';ctx2.fillStyle='#facc15';
  const words=lastSubtitle.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').split(' ');
  let line='',y=820;
@@ -754,7 +789,7 @@ function drawVideo(){
 }
 document.getElementById('videoBtn').onclick=()=>{
  videoMode.style.display='flex';
- drawVideo();drawTimer=setInterval(drawVideo,100);
+ drawVideo();drawTimer=setInterval(drawVideo,80);
 };
 document.getElementById('closeVideo').onclick=()=>{
  videoMode.style.display='none';
