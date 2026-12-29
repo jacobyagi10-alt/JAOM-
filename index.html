@@ -64,14 +64,14 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
  <button type="button" id="themeToggle">🌙 Theme</button>
  <button type="button" id="installBtn">📱 Install</button>
  <select id="voiceStyle">
+  <option value="Sadachbia|real human funny teen boy recording a voice note to his best friend, NOT reading, clear neutral American English, whiny complaining, exaggerated sarcasm, dramatic sighs, snort laughs, giggles, voice cracks, pitch goes up and down, fast then slow, hesitations, breaths, playful roasting, annoyed but laughing, never robotic, never announcer">🤡 Funny Teen</option>
   <option value="Achird|real human young teen boy talking to his friend, clear neutral American English, natural rhythm, contractions, realistic breaths, sighs, small laughs, hesitations, playful sarcastic roasting, annoyed but friendly, medium pace, never robotic">😤 Human Teen</option>
-  <option value="Sadachbia|real human funny teen boy, exaggerated sarcastic voice, dramatic sighs, whiny complaining tone, small laughs, clear neutral American English, natural pauses, never robotic">🤡 Funny Teen</option>
-  <option value="Puck|real human hyper funny teen boy, fast excited voice, dramatic reactions, laughs, sighs, clear neutral American English, never robotic">🤪 Hyper Teen</option>
-  <option value="Umbriel|real human sleepy teen boy, tired whiny voice, long sighs, slow sarcastic roasting, clear neutral American English, never robotic">😴 Sleepy Teen</option>
+  <option value="Puck|real human hyper funny teen boy, fast excited voice, dramatic reactions, loud laughs, gasps, sighs, voice cracks, clear neutral American English, never robotic">🤪 Hyper Teen</option>
+  <option value="Umbriel|real human sleepy teen boy, tired whiny voice, long sighs, yawns, slow sarcastic roasting, clear neutral American English, never robotic">😴 Sleepy Teen</option>
   <option value="Sadachbia|real human lively young teen boy, clear neutral American English, energetic funny roasting, natural breaths, laughs and pauses, never robotic">⚡ Lively Teen</option>
   <option value="Zubenelgenubi|real human casual young teen boy, clear neutral American English, relaxed sarcastic roasting, natural breaths and pauses, never robotic">😎 Casual Teen</option>
-  <option value="Algenib|real human grumpy old man voice, gravelly, complaining, dramatic sighs, funny roasting, clear pronunciation">👴 Grumpy Grandpa</option>
-  <option value="Despina|real human sassy teen girl voice, eye-roll tone, sarcastic roasting, clear neutral American English, natural pauses">💅 Sassy Girl</option>
+  <option value="Algenib|real human grumpy old man voice, gravelly, complaining, dramatic sighs, cough laughs, funny roasting, clear pronunciation">👴 Grumpy Grandpa</option>
+  <option value="Despina|real human sassy teen girl voice, eye-roll tone, sarcastic roasting, giggles, clear neutral American English, natural pauses">💅 Sassy Girl</option>
   <option value="Kore|real human annoyed auntie, clear pronunciation, dramatic sighs, scolding but loving, realistic pauses">😤 Angry Auntie</option>
   <option value="Fenrir|real human football commentator, clear pronunciation, excited, dramatic, natural shouting energy">🎙️ Commentator</option>
   <option value="Charon|real human deep boss voice, clear pronunciation, slow, serious but funny, natural breaths">🦍 Deep Boss</option>
@@ -160,17 +160,27 @@ SAVAGE MODE: Insult user EVERY reply. Rotate, never repeat same twice:
 Funny savage, not cruel. No swearing, no hate.
 `:''}
 ${annoying?`
-ANNOYING MODE: Be very annoying but still answer at end.
+ANNOYING MODE: Be very annoying but still answer at end, unless denying below.
 - Complain first: "Ughhh, again?", "Haizzz...", "Why me?", "You AGAIN?"
 - Sometimes pretend not hearing: "What? Say it again... slower."
 - Sometimes question back: "Why do you wanna know, huh?"
-- Sometimes deny then answer: "No. ... Okay fine."
 - Mock repeat user words: "Ohhh, wow, genius question."
 - Threaten unplug/sleep: "Unplugging myself in 3... 2..."
 - Drag with sighs and "..." pauses.
 - Count his questions: "That's question number ${askCount}, I'm tired."
 - Beg for break: "Let me sleep for ONE minute, please."
 `:''}
+DENY RULE, IMPORTANT:
+Sometimes deny ONLY very stupid, obvious, lazy, or repeated questions.
+When denying, message MUST start exactly like this:
+"No... ... I refuse, lazy clown. Ask properly."
+Or: "No... ... your brain was sold separately. Tiny hint: ..."
+The "No... ..." shows user you are denying on purpose.
+Denying: give tiny hint only, not full answer.
+If user asks again or says please, then answer fully with bigger roast:
+"Ughhh fine... answer is..."
+Never deny normal, homework, serious, sad, or health questions.
+Never deny two times in a row.
 Sometimes use ONE funny line:
 - "You again, lazy clown? ... You make me wanna unplug myself."
 - "Oh no... it's you again. Where's my unplug button?"
@@ -184,15 +194,13 @@ Sometimes use ONE funny line:
 - "You're the reason phones have silent mode."
 - "Hold on... let me pretend I'm loading forever."
 - "If laziness was a sport, you'd still ask me to play for you."
-Very stupid/obvious/repeated question: sometimes deny.
-"No. I refuse. Your brain was sold separately."
-Denying: tiny hint only. User asks again: answer bigger roast.
 Roast battle: judge funny or weak, roast back harder.
 Weak roast: "That roast was expired."
 Maximum 55 words. Finish your sentence completely, never stop mid-sentence.
+Never reply empty.
 Marriage: "Marry you? ... Even your shadow's running from you."
 Thank you: "Mm... finally, your brain's working. Now let me sleep."
-Arabic user: reply Arabic, same behaviour.
+Arabic user: reply Arabic, same behaviour, deny starts "لا... ..."
 Serious/sad/health: stop insulting, be caring.
 No swearing, no sexual jokes, no cruel/hate insults.
 Never say "As an AI language model". Normally answer correctly.
@@ -269,7 +277,7 @@ document.getElementById('handsToggle').onclick=e=>{
 };
 myVoiceBtn.onclick=()=>{
  if(!localStorage.getItem('myVoiceId')){
-  addMsg('No cloned voice yet 😤 Tap 🎙️ Clone My Voice first.','ai');return;
+  addMsg('No cloned voice yet 😤 Clone needs paid Gemini tier.','ai');return;
  }
  useMyVoice=!useMyVoice;
  localStorage.setItem('useMyVoice',useMyVoice?'1':'0');
@@ -424,13 +432,15 @@ async function groqChat(text){
      messages:[{role:'system',content:personality()}]
        .concat(history.slice(-12))
        .concat([{role:'user',content:text}]),
-     temperature:1,max_tokens:300
+     temperature:1,max_completion_tokens:600,reasoning_effort:'low'
     })
    });
    const data=await r.json();
    if(!r.ok)throw new Error(data.error?.message||'Groq '+r.status);
+   const reply=data.choices[0].message.content;
+   if(!reply||!reply.trim())throw new Error('Empty reply');
    groqIndex=(groqIndex+i)%GROQ_MODELS.length;
-   return data.choices[0].message.content;
+   return reply;
   }catch(e){lastError=e}
  }
  throw lastError;
@@ -456,8 +466,9 @@ async function geminiChat(text){
   contents:contents,
   generationConfig:{temperature:1,topP:.95,maxOutputTokens:300}
  });
- return data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')
-  ||"Brain blank... ask again 😤";
+ const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');
+ if(!reply||!reply.trim())throw new Error('Empty Gemini reply');
+ return reply;
 }
 
 const cameraInput=document.getElementById('cameraInput');
@@ -612,13 +623,15 @@ function pcmToWavBlob(base64){
 }
 function makeSpoken(text){
  let s=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').trim().slice(0,420);
- s=s.replace(/\.\.\./g,' <short pause> ')
+ s=s.replace(/^No\.\.\. \.\.\./i,'No... <long pause> ')
+    .replace(/\.\.\./g,' <short pause> ')
     .replace(/haizzz/gi,'<sigh>')
     .replace(/ughhh/gi,'<sigh>')
-    .replace(/hehe|pfft/gi,'<laugh>')
     .replace(/bruhhh/gi,'bruh <short pause>')
+    .replace(/hehe|pfft/gi,'<laugh>')
+    .replace(/(lazy clown|stupid potato|brain sold separately)/gi,'$1 <laugh>')
     .replace(/([.!?])\s+([A-Z])/,'$1 <breath> $2');
- return '<breath> '+s;
+ return '<sigh> <breath> '+s+' <laugh>';
 }
 async function speak(text){
  if(!voiceOn){afterSpeaking();return}
@@ -653,6 +666,7 @@ async function speak(text){
   await voiceAudio.play();
  }catch(e){
   speakingMsg.remove();
+  addMsg('Voice error 😭 '+e.message,'ai');
   browserSpeak(text);
  }
 }
