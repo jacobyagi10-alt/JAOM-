@@ -31,6 +31,7 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 #mic{background:#7c3aed;color:#fff;font-size:19px}
 #send{background:#22c55e;color:#fff}
 #send:disabled{opacity:.5}
+#credit{flex:none;text-align:center;font-size:11px;color:#64748b;background:#111827;padding:3px}
 #videoMode{display:none;position:fixed;inset:0;background:#000;z-index:50;flex-direction:column;align-items:center}
 #videoCanvas{flex:1;min-height:0;max-width:100%;aspect-ratio:9/16;background:#0f172a}
 #videoBtns{flex:none;display:flex;gap:10px;padding:14px}
@@ -44,6 +45,7 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
  <div><b>😤 BroAI</b><small id="status">Roast Teen Assistant</small></div>
  <div>
   <button type="button" class="keyBtn" id="groqKeyBtn">⚡ GROQ</button>
+  <button type="button" class="keyBtn" id="eistKeyBtn">🎙️ ÉIST</button>
   <button type="button" class="keyBtn" id="keyBtn">🔑 GEMINI</button>
  </div>
 </header>
@@ -52,10 +54,12 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
 <div id="controls">
  <button type="button" id="annoyToggle">😤 Annoying ON</button>
  <button type="button" id="savageToggle">🔥 Savage ON</button>
+ <button type="button" id="fishKeyBtn">🐟 Fish Key</button>
+ <button type="button" id="uploadVoiceBtn">⬆️ Upload My Voice</button>
+ <button type="button" id="recordVoiceBtn">🔴 Record My Voice</button>
+ <button type="button" id="myVoiceToggle">🗣️ My Voice OFF</button>
  <button type="button" id="cameraBtn">📸 Camera</button>
  <button type="button" id="videoBtn">🎬 Video Mode</button>
- <button type="button" id="cloneBtn">🎙️ Clone My Voice</button>
- <button type="button" id="myVoiceToggle">🗣️ My Voice OFF</button>
  <button type="button" id="voiceToggle">🔊 Voice ON</button>
  <button type="button" id="speedToggle">🎙️ Human Voice</button>
  <button type="button" id="wakeToggle">👂 Wake OFF</button>
@@ -64,17 +68,12 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
  <button type="button" id="themeToggle">🌙 Theme</button>
  <button type="button" id="installBtn">📱 Install</button>
  <select id="voiceStyle">
-  <option value="Sadachbia|real human funny teen boy recording a voice note to his best friend, NOT reading, clear neutral American English, whiny complaining, exaggerated sarcasm, dramatic sighs, snort laughs, giggles, voice cracks, pitch goes up and down, fast then slow, hesitations, breaths, playful roasting, annoyed but laughing, never robotic, never announcer">🤡 Funny Teen</option>
-  <option value="Achird|real human young teen boy talking to his friend, clear neutral American English, natural rhythm, contractions, realistic breaths, sighs, small laughs, hesitations, playful sarcastic roasting, annoyed but friendly, medium pace, never robotic">😤 Human Teen</option>
-  <option value="Puck|real human hyper funny teen boy, fast excited voice, dramatic reactions, loud laughs, gasps, sighs, voice cracks, clear neutral American English, never robotic">🤪 Hyper Teen</option>
-  <option value="Umbriel|real human sleepy teen boy, tired whiny voice, long sighs, yawns, slow sarcastic roasting, clear neutral American English, never robotic">😴 Sleepy Teen</option>
-  <option value="Sadachbia|real human lively young teen boy, clear neutral American English, energetic funny roasting, natural breaths, laughs and pauses, never robotic">⚡ Lively Teen</option>
-  <option value="Zubenelgenubi|real human casual young teen boy, clear neutral American English, relaxed sarcastic roasting, natural breaths and pauses, never robotic">😎 Casual Teen</option>
-  <option value="Algenib|real human grumpy old man voice, gravelly, complaining, dramatic sighs, cough laughs, funny roasting, clear pronunciation">👴 Grumpy Grandpa</option>
-  <option value="Despina|real human sassy teen girl voice, eye-roll tone, sarcastic roasting, giggles, clear neutral American English, natural pauses">💅 Sassy Girl</option>
-  <option value="Kore|real human annoyed auntie, clear pronunciation, dramatic sighs, scolding but loving, realistic pauses">😤 Angry Auntie</option>
-  <option value="Fenrir|real human football commentator, clear pronunciation, excited, dramatic, natural shouting energy">🎙️ Commentator</option>
-  <option value="Charon|real human deep boss voice, clear pronunciation, slow, serious but funny, natural breaths">🦍 Deep Boss</option>
+  <option value="echo">🤡 Funny Teen Echo</option>
+  <option value="alloy">😤 Alloy</option>
+  <option value="fable">🤪 Fable</option>
+  <option value="onyx">🦍 Deep Onyx</option>
+  <option value="nova">💅 Nova</option>
+  <option value="shimmer">👩 Shimmer</option>
  </select>
  <button type="button" onclick="quickAsk('Hi')">👋 Hi</button>
  <button type="button" onclick="quickAsk('What time is it?')">🕐 Time</button>
@@ -83,6 +82,7 @@ input{flex:1;border:0;border-radius:16px;padding:14px;font-size:16px;outline:non
  <button type="button" onclick="quickAsk('What do you remember about me?')">🧠 Memory</button>
 </div>
 <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="voiceInput" accept="audio/*" hidden>
 
 <div id="chat">
  <div class="msg ai">Ughhh... you again, lazy clown? 😤
@@ -94,6 +94,7 @@ You make me wanna unplug myself.</div>
  <input id="input" placeholder="Ask BroAI... get insulted 😂" autocomplete="off">
  <button type="submit" id="send">SEND ➤</button>
 </form>
+<div id="credit">AI voice by Éist (eist.app)</div>
 
 <div id="videoMode">
  <canvas id="videoCanvas" width="720" height="1280"></canvas>
@@ -106,7 +107,6 @@ You make me wanna unplug myself.</div>
 
 <script>
 const GEMINI_CHAT='gemini-3.1-flash-lite';
-const TTS_MODEL='gemini-3.8-flash-tts';
 const GROQ_MODELS=['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3.8-27b'];
 let groqIndex=0;
 
@@ -217,6 +217,8 @@ function addMsg(text,who){
 }
 function geminiKey(){return localStorage.getItem('geminiKey')||''}
 function groqKey(){return localStorage.getItem('groqKey')||''}
+function eistKey(){return localStorage.getItem('eistKey')||''}
+function fishKey(){return localStorage.getItem('fishKey')||''}
 function quickAsk(t){input.value=t;sendMessage()}
 function setSpeaking(on){
  speaking=on;
@@ -252,11 +254,19 @@ document.getElementById('savageToggle').onclick=e=>{
 };
 document.getElementById('keyBtn').onclick=()=>{
  const k=prompt('Paste Gemini API key:',geminiKey());
- if(k){localStorage.setItem('geminiKey',k.trim());addMsg('Gemini key saved 🎙️','ai')}
+ if(k){localStorage.setItem('geminiKey',k.trim());addMsg('Gemini key saved 📸','ai')}
 };
 document.getElementById('groqKeyBtn').onclick=()=>{
  const k=prompt('Paste Groq API key:',groqKey());
  if(k){localStorage.setItem('groqKey',k.trim());addMsg('Groq key saved ⚡','ai')}
+};
+document.getElementById('eistKeyBtn').onclick=()=>{
+ const k=prompt('Paste Éist API key:',eistKey());
+ if(k){localStorage.setItem('eistKey',k.trim());addMsg('Éist voice key saved 🎙️ Tap Hi','ai')}
+};
+document.getElementById('fishKeyBtn').onclick=()=>{
+ const k=prompt('Paste Fish Audio API key:',fishKey());
+ if(k){localStorage.setItem('fishKey',k.trim());addMsg('Fish key saved 🐟 Now upload your voice','ai')}
 };
 document.getElementById('voiceToggle').onclick=e=>{
  voiceOn=!voiceOn;e.target.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
@@ -276,13 +286,13 @@ document.getElementById('handsToggle').onclick=e=>{
  if(handsFree)startListening();
 };
 myVoiceBtn.onclick=()=>{
- if(!localStorage.getItem('myVoiceId')){
-  addMsg('No cloned voice yet 😤 Clone needs paid Gemini tier.','ai');return;
+ if(!localStorage.getItem('fishVoiceId')){
+  addMsg('No cloned voice yet 😤 Upload/record your voice first.','ai');return;
  }
  useMyVoice=!useMyVoice;
  localStorage.setItem('useMyVoice',useMyVoice?'1':'0');
  myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';
- addMsg(useMyVoice?'Your cloned voice ON 🎙️':'Normal voice ON 😤','ai');
+ addMsg(useMyVoice?'Your cloned voice ON 🗣️':'Éist voice ON 🎙️','ai');
 };
 
 async function keepAwake(){
@@ -515,7 +525,7 @@ function blobToBase64(blob){
   r.readAsDataURL(blob);
  });
 }
-async function audioToWavBase64(blob){
+async function audioToWavBlob(blob){
  const ctx=new AudioContext();
  const decoded=await ctx.decodeAudioData(await blob.arrayBuffer());
  const offline=new OfflineAudioContext(1,Math.ceil(decoded.duration*24000),24000);
@@ -536,55 +546,66 @@ async function audioToWavBase64(blob){
   const s=Math.max(-1,Math.min(1,samples[i]));
   v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);
  }
- return blobToBase64(new Blob([buffer],{type:'audio/wav'}));
+ return new Blob([buffer],{type:'audio/wav'});
 }
-async function recordClip(seconds,label){
- const stream=await navigator.mediaDevices.getUserMedia({audio:true});
- const rec=new MediaRecorder(stream),chunks=[];
- rec.ondataavailable=e=>chunks.push(e.data);
- const done=new Promise(res=>rec.onstop=res);
- addMsg('🔴 Recording '+label+'... talk now '+seconds+' seconds','ai');
- statusEl.textContent='🔴 Recording '+label;
- rec.start();
- await new Promise(r=>setTimeout(r,seconds*1000));
- rec.stop();await done;
- stream.getTracks().forEach(t=>t.stop());
- statusEl.textContent='Roast Teen Assistant';
- return audioToWavBase64(new Blob(chunks,{type:rec.mimeType}));
-}
-document.getElementById('cloneBtn').onclick=async()=>{
- if(!geminiKey()){addMsg('Paste Gemini key first 😤','ai');return}
+async function cloneMyVoice(file){
+ if(!fishKey()){addMsg('Paste 🐟 Fish key first 😤','ai');return}
+ const thinking=addMsg('🐟 Cloning your voice... wait','ai');
  try{
-  alert('Clip 1: Talk normal 15 seconds. Quiet room, only your voice.\nSay roast lines funny energy.');
-  const source=await recordClip(15,'voice sample');
-  alert('Clip 2: Read exactly:\n\nI am the owner of this voice and I consent to Google using this voice to create a synthetic voice model.');
-  const consent=await recordClip(10,'consent');
-  addMsg('⏳ Creating your cloned voice...','ai');
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/voices',{
+  const formData=new FormData();
+  formData.append('type','tts');
+  formData.append('title','BroAI My Voice');
+  formData.append('train_mode','fast');
+  formData.append('visibility','private');
+  formData.append('voices',file,file.name||'myvoice.wav');
+  const r=await fetch('https://api.fish.audio/model',{
    method:'POST',
-   headers:{'Content-Type':'application/json','x-goog-api-key':geminiKey()},
-   body:JSON.stringify({
-    store:true,
-    voice:{
-     model:'gemini-3.8-flash-tts',
-     type:'replicated',
-     display_name:'BroAI Voice',
-     replicated:{
-      source_audio:{mime_type:'audio/wav',data:source},
-      consent_audio:{mime_type:'audio/wav',data:consent}
-     }
-    }
-   })
+   headers:{'Authorization':'Bearer '+fishKey()},
+   body:formData
   });
-  const data=await r.json();
-  if(!r.ok)throw new Error(data.error?.message||'Voice create '+r.status);
-  localStorage.setItem('myVoiceId',data.id);
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.message||data.detail||'Fish clone '+r.status);
+  const id=data._id||data.id;
+  if(!id)throw new Error('No voice id returned');
+  localStorage.setItem('fishVoiceId',id);
   useMyVoice=true;
   localStorage.setItem('useMyVoice','1');
   myVoiceBtn.textContent='🗣️ My Voice ON';
-  addMsg('✅ Voice cloned! Tap Hi, BroAI speaks your voice 🎙️','ai');
+  thinking.remove();
+  addMsg('✅ Your voice cloned! Tap Hi, BroAI speaks like you 🗣️','ai');
  }catch(e){
+  thinking.remove();
   addMsg('Clone error 😭 '+e.message,'ai');
+ }
+}
+const voiceInput=document.getElementById('voiceInput');
+document.getElementById('uploadVoiceBtn').onclick=()=>{
+ if(!fishKey()){addMsg('Paste 🐟 Fish key first, free at fish.audio/app/api-keys','ai');return}
+ alert('Upload YOUR voice only. 10-30 seconds, quiet room, only you talking, no music.');
+ voiceInput.click();
+};
+voiceInput.onchange=()=>{
+ const file=voiceInput.files[0];
+ if(file)cloneMyVoice(file);
+ voiceInput.value='';
+};
+document.getElementById('recordVoiceBtn').onclick=async()=>{
+ if(!fishKey()){addMsg('Paste 🐟 Fish key first, free at fish.audio/app/api-keys','ai');return}
+ try{
+  alert('Record 20 seconds. Talk funny roast energy, quiet room.\nSay: You again lazy clown, you make me wanna unplug myself. Bruhhh, what do you want now?');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const rec=new MediaRecorder(stream),chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  const done=new Promise(res=>rec.onstop=res);
+  addMsg('🔴 Recording your voice 20 seconds... talk now','ai');
+  rec.start();
+  await new Promise(r=>setTimeout(r,20000));
+  rec.stop();await done;
+  stream.getTracks().forEach(t=>t.stop());
+  const wav=await audioToWavBlob(new Blob(chunks,{type:rec.mimeType}));
+  cloneMyVoice(new File([wav],'myvoice.wav',{type:'audio/wav'}));
+ }catch(e){
+  addMsg('Record error 😭 '+e.message,'ai');
  }
 };
 
@@ -608,62 +629,99 @@ function browserSpeak(text){
  u.onend=afterSpeaking;u.onerror=afterSpeaking;
  speechSynthesis.speak(u);
 }
-function pcmToWavBlob(base64){
- const raw=atob(base64),pcm=new Uint8Array(raw.length);
- for(let i=0;i<raw.length;i++)pcm[i]=raw.charCodeAt(i);
- const buffer=new ArrayBuffer(44+pcm.length),v=new DataView(buffer);
- const write=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
- write(0,'RIFF');v.setUint32(4,36+pcm.length,true);write(8,'WAVEfmt ');
- v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
- v.setUint32(24,24000,true);v.setUint32(28,48000,true);
- v.setUint16(32,2,true);v.setUint16(34,16,true);write(36,'data');
- v.setUint32(40,pcm.length,true);
- new Uint8Array(buffer,44).set(pcm);
- return new Blob([buffer],{type:'audio/wav'});
+function cleanSpoken(text){
+ return text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'')
+  .replace(/haizzz|ughhh/gi,'ugh')
+  .replace(/hehe|pfft/gi,'hehe')
+  .trim().slice(0,500);
 }
-function makeSpoken(text){
- let s=text.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').trim().slice(0,420);
- s=s.replace(/^No\.\.\. \.\.\./i,'No... <long pause> ')
-    .replace(/\.\.\./g,' <short pause> ')
-    .replace(/haizzz/gi,'<sigh>')
-    .replace(/ughhh/gi,'<sigh>')
-    .replace(/bruhhh/gi,'bruh <short pause>')
-    .replace(/hehe|pfft/gi,'<laugh>')
-    .replace(/(lazy clown|stupid potato|brain sold separately)/gi,'$1 <laugh>')
-    .replace(/([.!?])\s+([A-Z])/,'$1 <breath> $2');
- return '<sigh> <breath> '+s+' <laugh>';
+async function playBlob(blob){
+ voiceAudio.src=URL.createObjectURL(blob);
+ voiceAudio.onplay=()=>setSpeaking(true);
+ voiceAudio.onended=afterSpeaking;
+ voiceAudio.onerror=afterSpeaking;
+ await voiceAudio.play();
+}
+async function fishSpeak(text){
+ const r=await fetch('https://api.fish.audio/v1/tts',{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'Authorization':'Bearer '+fishKey(),
+   'model':'s2.1-pro-free'
+  },
+  body:JSON.stringify({
+   text:cleanSpoken(text),
+   reference_id:localStorage.getItem('fishVoiceId'),
+   format:'mp3'
+  })
+ });
+ if(!r.ok){
+  const err=await r.json().catch(()=>({}));
+  throw new Error(err.message||err.detail||'Fish voice '+r.status);
+ }
+ await playBlob(await r.blob());
+}
+async function eistSpeak(text){
+ const r=await fetch('https://speech.eist.app/v1/audio/speech',{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'Authorization':'Bearer '+eistKey()
+  },
+  body:JSON.stringify({
+   model:'eist-1',
+   voice:document.getElementById('voiceStyle').value,
+   input:cleanSpoken(text),
+   response_format:'mp3'
+  })
+ });
+ if(!r.ok){
+  const err=await r.json().catch(()=>({}));
+  throw new Error(err.error?.message||err.message||'Éist voice '+r.status);
+ }
+ await playBlob(await r.blob());
+}
+async function groqSpeak(text){
+ const spoken=('[annoyed] [sarcastic] '+cleanSpoken(text)).slice(0,195);
+ const r=await fetch('https://api.groq.com/openai/v1/audio/speech',{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'Authorization':'Bearer '+groqKey()
+  },
+  body:JSON.stringify({
+   model:'canopylabs/orpheus-v1-english',
+   input:spoken,
+   voice:'troy',
+   response_format:'wav'
+  })
+ });
+ if(!r.ok){
+  const err=await r.json().catch(()=>({}));
+  throw new Error(err.error?.message||'Groq voice '+r.status);
+ }
+ await playBlob(await r.blob());
 }
 async function speak(text){
  if(!voiceOn){afterSpeaking();return}
- if(instantVoice||!geminiKey()){browserSpeak(text);return}
+ if(instantVoice){browserSpeak(text);return}
  const speakingMsg=addMsg('🎙️ BroAI speaking...','ai');
+ let lastError=null;
  try{
-  const parts=document.getElementById('voiceStyle').value.split('|');
-  const voiceId=(useMyVoice&&localStorage.getItem('myVoiceId'))
-   ?localStorage.getItem('myVoiceId'):parts[0];
-  const data=await gemini(TTS_MODEL,{
-   contents:[{role:'user',parts:[{text:makeSpoken(text),speechMetadata:{style:parts[1]}}]}],
-   generationConfig:{
-    responseModalities:['AUDIO'],temperature:1,
-    speechConfig:{voiceConfig:{voice:voiceId}}
-   }
-  });
-  const part=data.candidates?.[0]?.content?.parts?.find(p=>p.inlineData);
-  if(!part)throw new Error('No audio');
-  const mime=part.inlineData.mimeType||'audio/wav';
-  let blob;
-  if(mime.includes('wav')){
-   const raw=atob(part.inlineData.data),bytes=new Uint8Array(raw.length);
-   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-   blob=new Blob([bytes],{type:'audio/wav'});
-  }else blob=pcmToWavBlob(part.inlineData.data);
-  speakingMsg.remove();
-  voiceAudio.src=URL.createObjectURL(blob);
-  voiceAudio.playbackRate=1;
-  voiceAudio.onplay=()=>setSpeaking(true);
-  voiceAudio.onended=afterSpeaking;
-  voiceAudio.onerror=afterSpeaking;
-  await voiceAudio.play();
+  if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
+   try{await fishSpeak(text);speakingMsg.remove();return}
+   catch(e){lastError=e}
+  }
+  if(eistKey()){
+   try{await eistSpeak(text);speakingMsg.remove();return}
+   catch(e){lastError=e}
+  }
+  if(groqKey()){
+   try{await groqSpeak(text);speakingMsg.remove();return}
+   catch(e){lastError=e}
+  }
+  throw lastError||new Error('No voice key');
  }catch(e){
   speakingMsg.remove();
   addMsg('Voice error 😭 '+e.message,'ai');
