@@ -72,7 +72,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v111</div>
+<div class="status"><span class="dot"></span>Online · v112</div>
 </header>
 <div class="videoBrand">JAVIS</div>
 <button id="exitVideo" onclick="toggleVideo()">✕ Exit</button>
@@ -87,9 +87,9 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <button onclick="quick('Hi')">👋 Hi</button>
 <button class="micBtn" onclick="listen()">🎤 Talk</button>
 <button class="recBtn" onclick="toggleRecord()">🔴 Record</button>
-<button id="voiceBtn" class="on" onclick="toggleVoice()">🔊 Voice ON</button>
-<button id="instantBtn" onclick="toggleInstant()">⚡ Instant OFF</button>
-<button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice OFF</button>
+<button id="voiceBtn" onclick="toggleVoice()">🔊 Voice</button>
+<button id="instantBtn" onclick="toggleInstant()">⚡ Instant</button>
+<button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice</button>
 <button id="cloneBtn" onclick="cloneMyVoice()">🎙️ Clone My Voice</button>
 <button onclick="toggleVideo()">🎬 Video</button>
 <button onclick="openSettings()">⚙️ Settings</button>
@@ -122,7 +122,10 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <script>
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
 const synth=window.speechSynthesis||null;
-let voiceOn=true,instantVoice=false,useMyVoice=false,busy=false,history=[];
+let voiceOn=localStorage.getItem('voiceOn')!=='0';
+let instantVoice=localStorage.getItem('instantVoice')==='1';
+let useMyVoice=localStorage.getItem('useMyVoice')==='1';
+let busy=false,history=[];
 let screenRec=null,screenChunks=[],recCanvas=null,recCtx=null,recDraw=null,micStream=null;
 let cloneRec=null,cloneChunks=[],cloneTimer=null,audioCtx=null,audioDest=null;
 let playChain=Promise.resolve(),currentAudio=null;
@@ -133,6 +136,14 @@ const fishKey=()=>localStorage.getItem('fishKey')||'';
 if(synth)synth.getVoices();
 document.addEventListener('touchstart',()=>ensureAudio(),{once:true});
 
+function refreshButtons(){
+ voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
+ voiceBtn.classList.toggle('on',voiceOn);
+ instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';
+ instantBtn.classList.toggle('on',instantVoice);
+ myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';
+ myVoiceBtn.classList.toggle('on',useMyVoice);
+}
 function insultList(){
  const list=[
   localStorage.getItem('insultWord1')||localStorage.getItem('insultWord')||'stupid',
@@ -185,21 +196,21 @@ function saveKey(name,label){
 }
 function toggleVoice(){
  voiceOn=!voiceOn;
+ localStorage.setItem('voiceOn',voiceOn?'1':'0');
  if(!voiceOn){if(synth)synth.cancel();if(currentAudio)currentAudio.pause()}
- voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
- voiceBtn.classList.toggle('on',voiceOn);
+ refreshButtons();
 }
 function toggleInstant(){
  instantVoice=!instantVoice;
+ localStorage.setItem('instantVoice',instantVoice?'1':'0');
  if(instantVoice&&!synth)addMsg('Instant voice not supported here '+insultWord()+'. Human voice only.','ai');
- instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';
- instantBtn.classList.toggle('on',instantVoice);
+ refreshButtons();
 }
 function toggleMyVoice(){
  useMyVoice=!useMyVoice;
+ localStorage.setItem('useMyVoice',useMyVoice?'1':'0');
  if(useMyVoice&&!localStorage.getItem('fishVoiceId'))addMsg('No clone yet '+insultWord()+'. Tap Clone My Voice.','ai');
- myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';
- myVoiceBtn.classList.toggle('on',useMyVoice);
+ refreshButtons();
 }
 function localReply(text){
  const t=text.toLowerCase().trim();
@@ -222,12 +233,16 @@ function systemPrompt(){
 }
 async function fetchHumanBlob(text){
  let errors=[];
- if(useMyVoice&&fishKey()&&localStorage.getItem('fishVoiceId')){
-  try{
-   const r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey()},body:JSON.stringify({text:text,reference_id:localStorage.getItem('fishVoiceId'),format:'mp3',latency:'balanced'})});
-   if(!r.ok)throw new Error(await r.text());
-   return await r.blob();
-  }catch(e){errors.push('Fish: '+e.message)}
+ if(useMyVoice){
+  if(!fishKey())throw new Error('Fish: no key saved');
+  if(!localStorage.getItem('fishVoiceId'))throw new Error('Fish: no clone ID saved');
+  const r=await fetch('https://api.fish.audio/v1/tts',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey(),'model':'s1'},
+   body:JSON.stringify({text:text,reference_id:localStorage.getItem('fishVoiceId'),format:'mp3',latency:'balanced'})
+  });
+  if(!r.ok)throw new Error('Fish TTS: '+await r.text());
+  return await r.blob();
  }
  if(groqKey()){
   try{
@@ -253,8 +268,7 @@ function enqueueSentence(text,msg){
   try{await playBlob(await blobPromise,msg)}
   catch(e){
    console.log(e.message);
-   if(synth)queueSpeak(text,msg);
-   else addMsg('Voice failed '+insultWord()+'. '+e.message,'ai');
+   addMsg('Voice failed '+insultWord()+'. '+e.message,'ai');
   }
  });
 }
@@ -449,11 +463,14 @@ async function uploadClone(blob){
   const j=JSON.parse(txt),id=j._id||j.id;
   if(!id)throw new Error('No clone ID: '+txt);
   localStorage.setItem('fishVoiceId',id);
-  useMyVoice=true;myVoiceBtn.textContent='🗣️ My Voice ON';myVoiceBtn.classList.add('on');
+  useMyVoice=true;
+  localStorage.setItem('useMyVoice','1');
+  refreshButtons();
   setMsg(m,'Clone saved '+insultWord()+'. Now I speak like you.');
   speakText('Ugh. Now I speak like you, '+insultWord()+'.',m);
  }catch(e){setMsg(m,'Clone failed '+insultWord()+'. '+e.message)}
 }
+refreshButtons();
 </script>
 </body>
 </html>
