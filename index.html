@@ -57,12 +57,12 @@ body.video .videoBrand{display:block}
 body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bottom:34px;justify-content:center;z-index:6}
 #videoControls button{font-size:17px;padding:16px 24px;background:rgba(255,255,255,.13)}
 #videoControls .bigTalk{background:linear-gradient(135deg,#7c3aed,#db2777);border:0}
-#settings{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;align-items:center;justify-content:center;padding:20px}
+#settings{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 #settings.open{display:flex}
 .card{width:100%;max-width:420px;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .card h2{margin:0 0 6px}
 .card p{color:#a5b4fc;font-size:14px}
-.card input[type=text]{width:100%;padding:15px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font-size:17px;outline:none;margin:10px 0}
+.card input[type=text]{width:100%;padding:15px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font-size:17px;outline:none;margin:6px 0}
 .card button{width:100%;padding:15px;margin-top:8px}
 .saveBtn{background:linear-gradient(135deg,#7c3aed,#db2777)!important;border:0!important}
 .toggleRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:15px;margin:10px 0;font-weight:800}
@@ -72,7 +72,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v109</div>
+<div class="status"><span class="dot"></span>Online · v110</div>
 </header>
 <div class="videoBrand">JAVIS</div>
 <button id="exitVideo" onclick="toggleVideo()">✕ Exit</button>
@@ -101,8 +101,10 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <div id="settings">
 <div class="card">
 <h2>⚙️ JAVIS Settings</h2>
-<p>Write what JAVIS should call / insult you.</p>
-<input type="text" id="insultInput" placeholder="Example: stupid, NPC, potato">
+<p>Write 3 names / insults. JAVIS picks one randomly.</p>
+<input type="text" id="insultInput1" placeholder="Insult 1: stupid">
+<input type="text" id="insultInput2" placeholder="Insult 2: NPC">
+<input type="text" id="insultInput3" placeholder="Insult 3: potato">
 <div class="toggleRow">
 <span>😤 Annoying Mode</span>
 <input type="checkbox" id="annoyingInput">
@@ -131,21 +133,35 @@ const fishKey=()=>localStorage.getItem('fishKey')||'';
 if(synth)synth.getVoices();
 document.addEventListener('touchstart',()=>ensureAudio(),{once:true});
 
-function insultWord(){return localStorage.getItem('insultWord')||'stupid'}
+function insultList(){
+ const list=[
+  localStorage.getItem('insultWord1')||localStorage.getItem('insultWord')||'stupid',
+  localStorage.getItem('insultWord2')||'',
+  localStorage.getItem('insultWord3')||''
+ ].map(x=>x.trim()).filter(Boolean);
+ return list.length?list:['stupid'];
+}
+function insultWord(){
+ const list=insultList();
+ return list[Math.floor(Math.random()*list.length)];
+}
 function annoying(){return localStorage.getItem('annoyingMode')==='1'}
 function applyInsult(t){return t?t.split('stupid').join(insultWord()):t}
 function openSettings(){
- document.getElementById('insultInput').value=insultWord();
+ document.getElementById('insultInput1').value=localStorage.getItem('insultWord1')||localStorage.getItem('insultWord')||'stupid';
+ document.getElementById('insultInput2').value=localStorage.getItem('insultWord2')||'';
+ document.getElementById('insultInput3').value=localStorage.getItem('insultWord3')||'';
  document.getElementById('annoyingInput').checked=annoying();
  document.getElementById('settings').classList.add('open');
 }
 function closeSettings(){document.getElementById('settings').classList.remove('open')}
 function saveSettings(){
- const v=document.getElementById('insultInput').value.trim()||'stupid';
- localStorage.setItem('insultWord',v);
+ localStorage.setItem('insultWord1',document.getElementById('insultInput1').value.trim()||'stupid');
+ localStorage.setItem('insultWord2',document.getElementById('insultInput2').value.trim());
+ localStorage.setItem('insultWord3',document.getElementById('insultInput3').value.trim());
  localStorage.setItem('annoyingMode',document.getElementById('annoyingInput').checked?'1':'0');
  closeSettings();
- addMsg('Saved. Annoying mode '+(annoying()?'ON':'OFF')+'. Now I call you '+v+'. Ugh.','ai');
+ addMsg('Saved. Annoying mode '+(annoying()?'ON':'OFF')+'. I will call you '+insultList().join(', ')+'. Ugh.','ai');
 }
 function addMsg(text,who){
  const d=document.createElement('div');
@@ -189,18 +205,18 @@ function localReply(text){
  const t=text.toLowerCase().trim();
  if(t.includes('your name')||t.includes('who are you')||t==='name')return 'JAVIS';
  if(['hi','hello','hey','yo','javis'].includes(t))return annoying()?'Ughhh, again? What you want now, stupid?':'Ugh. What you want now, stupid?';
- if(t.includes('how are you'))return 'Sleepy. Annoyed. Because you woke me, stupid.';
- if(t.includes('thank'))return 'Yeah yeah. I go sleep now, stupid.';
- if(t.includes('what time'))return annoying()?'Ohhh, what time... wow genius question. Use your eyes stupid. '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'Use your eyes stupid. '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Ugh.';
- if(t.includes('bye'))return 'Finally. I go sleep now, stupid.';
+ if(t.includes('how are you'))return 'Sleepy and annoyed, stupid. You woke me again.';
+ if(t.includes('thank'))return 'Yeah yeah, stupid. I go sleep now.';
+ if(t.includes('what time'))return annoying()?'Ohhh, what time... wow genius question. It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+', stupid.':'It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+', stupid. Ugh.';
+ if(t.includes('bye'))return 'Finally, stupid. I go sleep now.';
  return null;
 }
 function systemPrompt(){
- let p='You are JAVIS. If asked your name or who you are, reply only: JAVIS. Rude sleepy Siri, hates waking up. Roast user every reply, call him '+insultWord()+' often. First sentence very short. Then answer. Never customer service. Time: '+new Date().toLocaleString()+'. ';
+ let p='You are JAVIS, a rude sleepy AI who hates waking up. Talk like a real annoying person, natural conversation. Answer what user actually said and remember the conversation. Roast user sometimes, using ONE of these names maximum once per reply: '+insultList().join(', ')+'. Never repeat your name unless user asks your name. If user asks your name, reply only JAVIS. Never customer service. Time: '+new Date().toLocaleString()+'. ';
  if(annoying()){
-  p+='ANNOYING MODE ON: Complain before every answer like Ughhh again, you lazy weirdo, Why me. Sometimes pretend not hearing: What, say it again... duuh. Sometimes answer question with question: Why you wanna know. Sometimes deny first: No... Okay fine, answer is. Sometimes repeat user words mocking: Ohhh, wow genius question. Randomly threaten unplug or sleep: I am unplugging myself. Drag answer with sighs and pauses ... Still give correct answer at end, maximum 35 words.';
+  p+='ANNOYING MODE ON, use these annoying replies naturally, choose different ones, not all at once: Complain before answering: Ughhh again, you lazy weirdo, Why me, Oh my God. Pretend not hearing: What, say it again... duuh. Answer question with question: Why you wanna know. Deny first: No... Okay fine, answer is. Mock repeat user words: Ohhh, wow genius question. Threaten unplug or sleep: I am unplugging myself, I go sleep now. Drag answer with sighs and pauses ... Sometimes argue, sometimes act clueless then answer. Still give correct helpful answer at end. Maximum 35 words.';
  }else{
-  p+='Maximum 16 words, 2 short sentences.';
+  p+='Maximum 25 words, 1 or 2 natural sentences.';
  }
  return p;
 }
@@ -257,7 +273,7 @@ async function askAIStream(text,msg){
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
-  body:JSON.stringify({model:'openai/gpt-oss-20b',stream:true,messages:[{role:'system',content:systemPrompt()},...history.slice(-2),{role:'user',content:text}],temperature:.95,max_tokens:260,reasoning_effort:'low'})
+  body:JSON.stringify({model:'openai/gpt-oss-20b',stream:true,messages:[{role:'system',content:systemPrompt()},...history.slice(-6),{role:'user',content:text}],temperature:.8,max_tokens:260,reasoning_effort:'low'})
  });
  if(!r.ok)throw new Error('Groq '+r.status+' '+await r.text());
  const reader=r.body.getReader(),decoder=new TextDecoder();
@@ -438,7 +454,7 @@ async function uploadClone(blob){
   speakText('Ugh. Now I speak like you, '+insultWord()+'.',m);
  }catch(e){setMsg(m,'Clone failed '+insultWord()+'. '+e.message)}
 }
-addMsg('Ugh. JAVIS v109. What you want, '+insultWord()+'.','ai');
+addMsg('Ugh. JAVIS v110. What you want, '+insultWord()+'.','ai');
 </script>
 </body>
 </html>
