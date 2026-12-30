@@ -72,7 +72,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v112</div>
+<div class="status"><span class="dot"></span>Online · v113</div>
 </header>
 <div class="videoBrand">JAVIS</div>
 <button id="exitVideo" onclick="toggleVideo()">✕ Exit</button>
@@ -238,7 +238,7 @@ async function fetchHumanBlob(text){
   if(!localStorage.getItem('fishVoiceId'))throw new Error('Fish: no clone ID saved');
   const r=await fetch('https://api.fish.audio/v1/tts',{
    method:'POST',
-   headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey(),'model':'s1'},
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey(),'model':'s2.1-pro-free'},
    body:JSON.stringify({text:text,reference_id:localStorage.getItem('fishVoiceId'),format:'mp3',latency:'balanced'})
   });
   if(!r.ok)throw new Error('Fish TTS: '+await r.text());
