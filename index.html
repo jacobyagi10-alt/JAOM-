@@ -12,8 +12,7 @@ header{padding:18px 20px 4px;display:flex;justify-content:space-between;align-it
 .logo span{background:linear-gradient(90deg,#7dd3fc,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
 .status{font-size:12px;color:#c4b5fd;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 11px;border-radius:999px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;margin-right:6px}
-.sub{text-align:center;color:#9ca3af;font-size:13px;margin:2px 0 6px}
-#stage{position:relative;display:flex;justify-content:center;align-items:center;padding:16px 0 10px}
+#stage{position:relative;display:flex;justify-content:center;align-items:center;padding:20px 0 10px}
 .ring{position:absolute;border-radius:50%;border:1px solid rgba(168,85,247,.35);animation:pulse 3s ease-in-out infinite}
 .r1{width:196px;height:196px}.r2{width:232px;height:232px;opacity:.5;animation-delay:.6s}
 @keyframes pulse{50%{transform:scale(1.06);opacity:.35}}
@@ -46,7 +45,7 @@ button.recording{background:#dc2626!important;border-color:transparent}
 #send{background:linear-gradient(135deg,#7c3aed,#db2777);border:0;padding:0 22px}
 #exitVideo,#videoControls{display:none}
 .videoBrand{display:none;position:fixed;top:24px;left:22px;font-weight:900;letter-spacing:6px;z-index:6}
-body.video header,body.video .sub,body.video #chat,body.video #tools,body.video #bar{display:none}
+body.video header,body.video #chat,body.video #tools,body.video #bar{display:none}
 body.video{justify-content:center}
 body.video #stage{flex:1;padding:0}
 body.video #orb{width:min(62vw,300px);height:min(62vw,300px)}
@@ -58,14 +57,23 @@ body.video .videoBrand{display:block}
 body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bottom:34px;justify-content:center;z-index:6}
 #videoControls button{font-size:17px;padding:16px 24px;background:rgba(255,255,255,.13)}
 #videoControls .bigTalk{background:linear-gradient(135deg,#7c3aed,#db2777);border:0}
+#settings{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;align-items:center;justify-content:center;padding:20px}
+#settings.open{display:flex}
+.card{width:100%;max-width:420px;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.card h2{margin:0 0 6px}
+.card p{color:#a5b4fc;font-size:14px}
+.card input[type=text]{width:100%;padding:15px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font-size:17px;outline:none;margin:10px 0}
+.card button{width:100%;padding:15px;margin-top:8px}
+.saveBtn{background:linear-gradient(135deg,#7c3aed,#db2777)!important;border:0!important}
+.toggleRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:15px;margin:10px 0;font-weight:800}
+.toggleRow input{width:24px;height:24px;accent-color:#db2777}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v107</div>
+<div class="status"><span class="dot"></span>Online · v109</div>
 </header>
-<p class="sub">Not Jarvis. Worse.</p>
 <div class="videoBrand">JAVIS</div>
 <button id="exitVideo" onclick="toggleVideo()">✕ Exit</button>
 <div id="stage"><div class="ring r1"></div><div class="ring r2"></div><div id="orb"></div></div>
@@ -84,10 +92,26 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice OFF</button>
 <button id="cloneBtn" onclick="cloneMyVoice()">🎙️ Clone My Voice</button>
 <button onclick="toggleVideo()">🎬 Video</button>
+<button onclick="openSettings()">⚙️ Settings</button>
 <button onclick="saveKey('groqKey','Groq key')">🔑 Groq Key</button>
 <button onclick="saveKey('eistKey','Éist key')">🔑 Éist Key</button>
 <button onclick="saveKey('fishKey','Fish key')">🔑 Fish Key</button>
 </div>
+
+<div id="settings">
+<div class="card">
+<h2>⚙️ JAVIS Settings</h2>
+<p>Write what JAVIS should call / insult you.</p>
+<input type="text" id="insultInput" placeholder="Example: stupid, NPC, potato">
+<div class="toggleRow">
+<span>😤 Annoying Mode</span>
+<input type="checkbox" id="annoyingInput">
+</div>
+<button class="saveBtn" onclick="saveSettings()">💾 Save</button>
+<button onclick="closeSettings()">Cancel</button>
+</div>
+</div>
+
 <div id="bar">
 <input id="input" placeholder="Talk to Javis..." onkeydown="if(event.key==='Enter')send()">
 <button id="send" onclick="send()">Send</button>
@@ -107,6 +131,22 @@ const fishKey=()=>localStorage.getItem('fishKey')||'';
 if(synth)synth.getVoices();
 document.addEventListener('touchstart',()=>ensureAudio(),{once:true});
 
+function insultWord(){return localStorage.getItem('insultWord')||'stupid'}
+function annoying(){return localStorage.getItem('annoyingMode')==='1'}
+function applyInsult(t){return t?t.split('stupid').join(insultWord()):t}
+function openSettings(){
+ document.getElementById('insultInput').value=insultWord();
+ document.getElementById('annoyingInput').checked=annoying();
+ document.getElementById('settings').classList.add('open');
+}
+function closeSettings(){document.getElementById('settings').classList.remove('open')}
+function saveSettings(){
+ const v=document.getElementById('insultInput').value.trim()||'stupid';
+ localStorage.setItem('insultWord',v);
+ localStorage.setItem('annoyingMode',document.getElementById('annoyingInput').checked?'1':'0');
+ closeSettings();
+ addMsg('Saved. Annoying mode '+(annoying()?'ON':'OFF')+'. Now I call you '+v+'. Ugh.','ai');
+}
 function addMsg(text,who){
  const d=document.createElement('div');
  d.className='msg '+who;
@@ -125,7 +165,7 @@ function toggleVideo(){
 }
 function saveKey(name,label){
  let v=prompt(label,localStorage.getItem(name)||'');
- if(v!==null){localStorage.setItem(name,v.trim());addMsg(label+' saved. Finally, stupid.','ai')}
+ if(v!==null){localStorage.setItem(name,v.trim());addMsg(label+' saved. Finally, '+insultWord()+'.','ai')}
 }
 function toggleVoice(){
  voiceOn=!voiceOn;
@@ -135,28 +175,34 @@ function toggleVoice(){
 }
 function toggleInstant(){
  instantVoice=!instantVoice;
- if(instantVoice&&!synth)addMsg('Instant voice not supported here stupid. Human voice only.','ai');
+ if(instantVoice&&!synth)addMsg('Instant voice not supported here '+insultWord()+'. Human voice only.','ai');
  instantBtn.textContent=instantVoice?'⚡ Instant ON':'⚡ Instant OFF';
  instantBtn.classList.toggle('on',instantVoice);
 }
 function toggleMyVoice(){
  useMyVoice=!useMyVoice;
- if(useMyVoice&&!localStorage.getItem('fishVoiceId'))addMsg('No clone yet stupid. Tap Clone My Voice.','ai');
+ if(useMyVoice&&!localStorage.getItem('fishVoiceId'))addMsg('No clone yet '+insultWord()+'. Tap Clone My Voice.','ai');
  myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';
  myVoiceBtn.classList.toggle('on',useMyVoice);
 }
 function localReply(text){
  const t=text.toLowerCase().trim();
- if(['hi','hello','hey','yo','javis'].includes(t))return 'Ugh. What you want now, stupid?';
+ if(t.includes('your name')||t.includes('who are you')||t==='name')return 'JAVIS';
+ if(['hi','hello','hey','yo','javis'].includes(t))return annoying()?'Ughhh, again? What you want now, stupid?':'Ugh. What you want now, stupid?';
  if(t.includes('how are you'))return 'Sleepy. Annoyed. Because you woke me, stupid.';
  if(t.includes('thank'))return 'Yeah yeah. I go sleep now, stupid.';
- if(t.includes('what time'))return 'Use your eyes stupid. '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Ugh.';
- if(t.includes('your name'))return 'JAVIS stupid. Not Jarvis. Worse.';
+ if(t.includes('what time'))return annoying()?'Ohhh, what time... wow genius question. Use your eyes stupid. '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'Use your eyes stupid. '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Ugh.';
  if(t.includes('bye'))return 'Finally. I go sleep now, stupid.';
  return null;
 }
 function systemPrompt(){
- return 'You are JAVIS, not Jarvis, worse. Rude sleepy Siri, hates waking up. Roast user every reply, call him stupid often. First sentence very short, like Ugh stupid. Then answer. Never customer service. Max 16 words, 2 short sentences. Time: '+new Date().toLocaleString();
+ let p='You are JAVIS. If asked your name or who you are, reply only: JAVIS. Rude sleepy Siri, hates waking up. Roast user every reply, call him '+insultWord()+' often. First sentence very short. Then answer. Never customer service. Time: '+new Date().toLocaleString()+'. ';
+ if(annoying()){
+  p+='ANNOYING MODE ON: Complain before every answer like Ughhh again, you lazy weirdo, Why me. Sometimes pretend not hearing: What, say it again... duuh. Sometimes answer question with question: Why you wanna know. Sometimes deny first: No... Okay fine, answer is. Sometimes repeat user words mocking: Ohhh, wow genius question. Randomly threaten unplug or sleep: I am unplugging myself. Drag answer with sighs and pauses ... Still give correct answer at end, maximum 35 words.';
+ }else{
+  p+='Maximum 16 words, 2 short sentences.';
+ }
+ return p;
 }
 async function fetchHumanBlob(text){
  let errors=[];
@@ -192,7 +238,7 @@ function enqueueSentence(text,msg){
   catch(e){
    console.log(e.message);
    if(synth)queueSpeak(text,msg);
-   else addMsg('Voice failed stupid. '+e.message,'ai');
+   else addMsg('Voice failed '+insultWord()+'. '+e.message,'ai');
   }
  });
 }
@@ -205,13 +251,13 @@ async function askAIStream(text,msg){
  playChain=Promise.resolve();
  if(synth)synth.cancel();
  if(currentAudio)currentAudio.pause();
- const local=localReply(text);
+ const local=applyInsult(localReply(text));
  if(local){setMsg(msg,local);speakText(local,msg);return local}
- if(!groqKey()){setMsg(msg,'No Groq key stupid.');enqueueSentence('No Groq key stupid.',msg);return ''}
+ if(!groqKey()){setMsg(msg,'No Groq key '+insultWord()+'.');enqueueSentence('No Groq key '+insultWord()+'.',msg);return ''}
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
-  body:JSON.stringify({model:'openai/gpt-oss-20b',stream:true,messages:[{role:'system',content:systemPrompt()},...history.slice(-2),{role:'user',content:text}],temperature:.95,max_tokens:180,reasoning_effort:'low'})
+  body:JSON.stringify({model:'openai/gpt-oss-20b',stream:true,messages:[{role:'system',content:systemPrompt()},...history.slice(-2),{role:'user',content:text}],temperature:.95,max_tokens:260,reasoning_effort:'low'})
  });
  if(!r.ok)throw new Error('Groq '+r.status+' '+await r.text());
  const reader=r.body.getReader(),decoder=new TextDecoder();
@@ -238,7 +284,7 @@ async function askAIStream(text,msg){
   }
  }
  if(pending.trim())enqueueSentence(pending,msg);
- full=full.trim()||'Brain empty stupid.';
+ full=full.trim()||'Brain empty '+insultWord()+'.';
  setMsg(msg,full);
  history.push({role:'user',content:text},{role:'assistant',content:full});
  return full;
@@ -280,14 +326,14 @@ async function send(){
  const wait=addMsg('Ugh...','ai');
  try{await askAIStream(text,wait)}
  catch(e){
-  setMsg(wait,'Error stupid. '+e.message);
-  enqueueSentence('Error stupid.',wait);
+  setMsg(wait,'Error '+insultWord()+'. '+e.message);
+  enqueueSentence('Error '+insultWord()+'.',wait);
  }
  busy=false;
 }
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Mic not supported here. Open in Chrome, stupid.','ai');return}
+ if(!SR){addMsg('Mic not supported here. Open in Chrome, '+insultWord()+'.','ai');return}
  if(synth)synth.cancel();
  if(currentAudio)currentAudio.pause();
  const rec=new SR();
@@ -348,16 +394,16 @@ async function toggleRecord(){
    a.href=URL.createObjectURL(new Blob(screenChunks,{type:'video/webm'}));
    a.download='javis-'+Date.now()+'.webm';a.click();
    document.querySelectorAll('.recBtn').forEach(b=>{b.textContent='🔴 Record';b.classList.remove('recording')});
-   addMsg('Video saved stupid. Check downloads.','ai');
+   addMsg('Video saved '+insultWord()+'. Check downloads.','ai');
   };
   screenRec.start(250);
   document.querySelectorAll('.recBtn').forEach(b=>{b.textContent='⏹ Stop Rec';b.classList.add('recording')});
-  addMsg('Recording stupid. Tap Stop when done.','ai');
- }catch(e){addMsg('Record failed stupid. '+e.message,'ai')}
+  addMsg('Recording '+insultWord()+'. Tap Stop when done.','ai');
+ }catch(e){addMsg('Record failed '+insultWord()+'. '+e.message,'ai')}
 }
 async function cloneMyVoice(){
  if(cloneRec&&cloneRec.state==='recording'){cloneRec.stop();return}
- if(!fishKey()){addMsg('Save Fish Key first stupid.','ai');return}
+ if(!fishKey()){addMsg('Save Fish Key first '+insultWord()+'.','ai');return}
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
   cloneChunks=[];cloneRec=new MediaRecorder(stream);
@@ -372,10 +418,10 @@ async function cloneMyVoice(){
   addMsg('READ OUT LOUD: Hello, this is my real voice. I am recording for JAVIS. Today I will talk, laugh, ask questions, and annoy this stupid robot. '+sec+'s, tap Clone to stop early.','ai');
   cloneBtn.textContent='⏹ Stop Clone '+sec+'s';
   cloneTimer=setInterval(()=>{sec--;cloneBtn.textContent='⏹ Stop Clone '+sec+'s';if(sec<=0&&cloneRec.state==='recording')cloneRec.stop()},1000);
- }catch(e){addMsg('Mic failed stupid. '+e.message,'ai')}
+ }catch(e){addMsg('Mic failed '+insultWord()+'. '+e.message,'ai')}
 }
 async function uploadClone(blob){
- const m=addMsg('Uploading voice to Fish... wait stupid.','ai');
+ const m=addMsg('Uploading voice to Fish... wait '+insultWord()+'.','ai');
  try{
   const fd=new FormData();
   fd.append('type','tts');fd.append('title','JAVIS My Voice '+Date.now());
@@ -388,11 +434,11 @@ async function uploadClone(blob){
   if(!id)throw new Error('No clone ID: '+txt);
   localStorage.setItem('fishVoiceId',id);
   useMyVoice=true;myVoiceBtn.textContent='🗣️ My Voice ON';myVoiceBtn.classList.add('on');
-  setMsg(m,'Clone saved stupid. Now I speak like you.');
-  speakText('Ugh. Now I speak like you, stupid.',m);
- }catch(e){setMsg(m,'Clone failed stupid. '+e.message)}
+  setMsg(m,'Clone saved '+insultWord()+'. Now I speak like you.');
+  speakText('Ugh. Now I speak like you, '+insultWord()+'.',m);
+ }catch(e){setMsg(m,'Clone failed '+insultWord()+'. '+e.message)}
 }
-addMsg('Ugh. JAVIS v107. What you want, stupid.','ai');
+addMsg('Ugh. JAVIS v109. What you want, '+insultWord()+'.','ai');
 </script>
 </body>
 </html>
