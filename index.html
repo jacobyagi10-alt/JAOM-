@@ -175,6 +175,13 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 </div>
 
 <script>
+window.onerror = function(msg, src, line) {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#991b1b;color:#fff;padding:8px 12px;font-size:12px;word-break:break-word';
+  d.textContent = 'JS Error (line ' + line + '): ' + msg;
+  document.body.appendChild(d);
+};
+
 const APP_VERSION='2.1';
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
 const synth=window.speechSynthesis||null;
@@ -186,6 +193,7 @@ let screenRec=null,screenChunks=[],recCanvas=null,recCtx=null,recDraw=null,micSt
 let cloneRec=null,cloneChunks=[],cloneTimer=null,audioCtx=null,audioDest=null;
 let playChain=Promise.resolve(),currentAudio=null;
 const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input'),caption=document.getElementById('caption');
+const voiceBtn=document.getElementById('voiceBtn'),instantBtn=document.getElementById('instantBtn'),myVoiceBtn=document.getElementById('myVoiceBtn'),cloneBtn=document.getElementById('cloneBtn');
 
 function annoying(){return localStorage.getItem('annoyingMode')==='1'}
 function setAssistantMode(mode){
@@ -570,7 +578,7 @@ function systemPrompt(){
   return 'You are JAVIS, a friendly, intelligent, and helpful AI assistant. Speak naturally and clearly without insults or sarcasm. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Keep replies concise and accurate.';
  }
  const insults=insultList().join(', ');
- return 'You are JAVIS, a witty, sarcastic, playfully annoying AI assistant. Answer the user accurately and helpfully, while varying your tone and jokes so you never repeat the same gag twice. You may use at most ONE of these custom names per reply: '+insult insults+'. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Maximum 35 words.';
+ return 'You are JAVIS, a witty, sarcastic, playfully annoying AI assistant. Answer the user accurately and helpfully, while varying your tone and jokes so you never repeat the same gag twice. You may use at most ONE of these custom names per reply: '+insults+'. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Maximum 35 words.';
 }
 async function fetchHumanBlob(text){
  let errors=[];
