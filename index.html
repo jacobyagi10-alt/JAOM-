@@ -5,26 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>JAVIS</title>
 <style>
-*{box-sizing:border-box;font-family:Inter,system-ui,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;font-family:Inter,system-ui,Arial,"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(900px 600px at 50% -10%,#312e81 0%,transparent 60%),radial-gradient(700px 500px at 90% 110%,#701a4d 0%,transparent 55%),#05050d}
-header{padding:18px 20px 4px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:26px;font-weight:900;letter-spacing:7px}
+header{padding:14px 18px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:25px;font-weight:900;letter-spacing:7px}
 .logo span{background:linear-gradient(90deg,#7dd3fc,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
-.status{font-size:12px;color:#c4b5fd;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 11px;border-radius:999px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;margin-right:6px}
-#stage{position:relative;display:flex;justify-content:center;align-items:center;padding:20px 0 10px}
-.ring{position:absolute;border-radius:50%;border:1px solid rgba(168,85,247,.35);animation:pulse 3s ease-in-out infinite}
-.r1{width:196px;height:196px}.r2{width:232px;height:232px;opacity:.5;animation-delay:.6s}
-@keyframes pulse{50%{transform:scale(1.06);opacity:.35}}
-#orb{width:158px;height:158px;border-radius:50%;position:relative;z-index:2;background:radial-gradient(circle at 32% 28%,#fff 0%,#bae6fd 18%,#38bdf8 34%,#a855f7 62%,#ec4899 82%,#1e1b4b 100%);box-shadow:0 24px 70px rgba(168,85,247,.55),0 0 90px rgba(236,72,153,.45),inset -18px -22px 45px rgba(0,0,0,.45),inset 14px 16px 35px rgba(255,255,255,.35);animation:float 3.4s ease-in-out infinite}
-#orb.talking{animation:talk .32s ease-in-out infinite alternate}
-#orb.listening{box-shadow:0 0 100px rgba(34,197,94,.7),inset -18px -22px 45px rgba(0,0,0,.45)}
-@keyframes float{50%{transform:translateY(-9px) scale(1.035)}}
-@keyframes talk{from{transform:scale(1)}to{transform:scale(1.13) rotate(3deg)}}
+.status{font-size:12px;color:#c4b5fd;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e;margin-right:6px}
+#modeBar{display:flex;gap:8px;padding:6px 14px 2px;justify-content:center}
+.modeBtn{flex:1;max-width:210px;padding:9px 12px;border-radius:999px;font-size:13px;font-weight:800;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e2e8f0;cursor:pointer}
+.modeBtn.active.normalMode{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(56,189,248,.35)}
+.modeBtn.active.annoyingMode{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(219,39,119,.35)}
+#stage{position:relative;display:flex;justify-content:center;align-items:center;padding:16px 0 8px}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(168,85,247,.35);animation:pulse 3.6s ease-in-out infinite}
+.r1{width:186px;height:186px}.r2{width:220px;height:220px;opacity:.45;animation-delay:.7s}
+@keyframes pulse{50%{transform:scale(1.04);opacity:.28}}
+#orb{width:150px;height:150px;border-radius:50%;position:relative;z-index:2;background:radial-gradient(circle at 32% 28%,#fff 0%,#bae6fd 18%,#38bdf8 34%,#a855f7 62%,#ec4899 82%,#1e1b4b 100%);box-shadow:0 20px 60px rgba(168,85,247,.5),inset -18px -22px 45px rgba(0,0,0,.45),inset 14px 16px 35px rgba(255,255,255,.35);animation:float 4s ease-in-out infinite}
+#orb.talking{animation:talk .35s ease-in-out infinite alternate}
+#orb.listening{box-shadow:0 0 80px rgba(34,197,94,.65),inset -18px -22px 45px rgba(0,0,0,.45)}
+@keyframes float{50%{transform:translateY(-7px) scale(1.025)}}
+@keyframes talk{from{transform:scale(1)}to{transform:scale(1.1) rotate(2deg)}}
 #caption{display:none}
-#chat{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+#chat{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
 #chat::-webkit-scrollbar{display:none}
-.msg{max-width:84%;padding:12px 15px;border-radius:22px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px}
+.msg{max-width:85%;padding:12px 15px;border-radius:22px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px}
 .me{align-self:flex-end;background:linear-gradient(135deg,#2563eb,#7c3aed);border-bottom-right-radius:7px}
 .ai{align-self:flex-start;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.13);border-bottom-left-radius:7px}
 .bars{display:none;gap:3px;align-items:flex-end;height:16px;margin-top:8px}
@@ -36,7 +40,7 @@ header{padding:18px 20px 4px;display:flex;justify-content:space-between;align-it
 @keyframes bar{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
 #tools{display:flex;gap:8px;padding:9px 12px;overflow-x:auto;scrollbar-width:none}
 #tools::-webkit-scrollbar{display:none}
-button{border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:11px 15px;background:rgba(255,255,255,.07);color:#fff;font-weight:700;white-space:nowrap}
+button{border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:11px 15px;background:rgba(255,255,255,.07);color:#fff;font-weight:700;white-space:nowrap;font-family:inherit}
 button:active{transform:scale(.96)}
 button.on{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent}
 button.recording{background:#dc2626!important;border-color:transparent}
@@ -45,7 +49,7 @@ button.recording{background:#dc2626!important;border-color:transparent}
 #send{background:linear-gradient(135deg,#7c3aed,#db2777);border:0;padding:0 22px}
 #exitVideo,#videoControls{display:none}
 .videoBrand{display:none;position:fixed;top:24px;left:22px;font-weight:900;letter-spacing:6px;z-index:6}
-body.video header,body.video #chat,body.video #tools,body.video #bar{display:none}
+body.video header,body.video #modeBar,body.video #chat,body.video #tools,body.video #bar{display:none}
 body.video{justify-content:center}
 body.video #stage{flex:1;padding:0}
 body.video #orb{width:min(62vw,300px);height:min(62vw,300px)}
@@ -62,28 +66,36 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 .card{width:100%;max-width:420px;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .card h2{margin:0 0 6px}
 .card p{color:#a5b4fc;font-size:14px}
-.card input[type=text]{width:100%;padding:15px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font-size:17px;outline:none;margin:6px 0}
+.card input[type=text],.card select{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:#1d1d3b;color:#fff;font-size:16px;outline:none;margin:6px 0}
 .card button{width:100%;padding:15px;margin-top:8px}
 .saveBtn{background:linear-gradient(135deg,#7c3aed,#db2777)!important;border:0!important}
 .toggleRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:15px;margin:10px 0;font-weight:800}
 .toggleRow input{width:24px;height:24px;accent-color:#db2777}
+.fieldLabel{display:block;font-size:12px;color:#c4b5fd;font-weight:700;margin-top:8px}
 
 #phonePanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:30;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 #phonePanel.open{display:flex}
-.phoneCard{width:100%;max-width:460px;max-height:90dvh;overflow-y:auto;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.phoneCard h2{margin:0 0 8px}.phoneCard p{color:#c4b5fd;font-size:13px;line-height:1.45}
+.phoneCard{width:100%;max-width:470px;max-height:92dvh;overflow-y:auto;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.phoneCard h2{margin:0 0 8px}.phoneCard h3{margin:14px 0 6px;font-size:15px;color:#e9d5ff}.phoneCard p{color:#c4b5fd;font-size:13px;line-height:1.45}
 .phoneGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.phoneGrid button{white-space:normal;min-height:58px;border-radius:15px;padding:10px}
+.phoneGrid button{white-space:normal;min-height:56px;border-radius:15px;padding:10px;font-size:13px}
 .phoneWide{width:100%;border-radius:14px;margin-top:8px}
-#nativeStatus{padding:12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:13px;white-space:pre-wrap;line-height:1.5;margin:10px 0}
-.phoneCard input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:white;font-size:16px;margin:5px 0}
+#nativeStatus{padding:12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:12.5px;white-space:pre-wrap;line-height:1.55;margin:10px 0;border:1px solid rgba(255,255,255,.1)}
+.phoneCard input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:white;font-size:15px;margin:5px 0}
+.reminderRow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13px}
+.reminderMeta{min-width:0;overflow-wrap:anywhere}
+.cancelBtn{padding:7px 11px;border-radius:10px;background:#7f1d1d;border-color:rgba(255,255,255,.18);font-size:12px}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v113</div>
+<div class="status"><span class="dot"></span>Online · v2.1</div>
 </header>
+<div id="modeBar">
+<button id="normalModeBtn" class="modeBtn normalMode" onclick="setAssistantMode('normal')">✨ Normal Mode</button>
+<button id="annoyingModeBtn" class="modeBtn annoyingMode" onclick="setAssistantMode('annoying')">😤 Annoying Mode</button>
+</div>
 <div class="videoBrand">JAVIS</div>
 <button id="exitVideo" onclick="toggleVideo()">✕ Exit</button>
 <div id="stage"><div class="ring r1"></div><div class="ring r2"></div><div id="orb"></div></div>
@@ -109,24 +121,28 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <button onclick="saveKey('fishKey','Fish key')">🔑 Fish Key</button>
 </div>
 
-
 <div id="phonePanel">
  <div class="phoneCard">
   <h2>📱 JAVIS Phone Controls</h2>
-  <p>Native Android tools for the Free HTML to APK app. JAVIS asks for permission when you use a feature. Only enable the permissions you actually need in the APK builder.</p>
+  <p>Native Android tools for Free HTML to APK. Reminders require notification permission and Android background/alarm allowances on your Galaxy A24 4G.</p>
   <div id="nativeStatus">Checking Android bridge…</div>
   <div class="phoneGrid">
    <button onclick="requestJavisPermission('microphone')">🎤 Microphone permission</button>
    <button onclick="requestJavisPermission('notifications')">🔔 Notification permission</button>
    <button onclick="toggleNativeTorch()">🔦 Flashlight ON/OFF</button>
-   <button onclick="showNativeDeviceInfo()">📊 Phone information</button>
+   <button onclick="showNativeDeviceInfo()">🔄 Refresh Phone Info</button>
    <button onclick="showNativeLocation()">📍 My location</button>
    <button onclick="nativeSpeakTest()">🗣️ Test Android voice</button>
   </div>
-  <input id="reminderTitle" type="text" placeholder="Reminder title">
-  <input id="reminderMinutes" type="number" min="1" max="10080" placeholder="Remind me in how many minutes?">
+  <h3>⏰ Schedule Reminder</h3>
+  <input id="reminderTitle" type="text" placeholder="Reminder title (e.g., Call Musa)">
+  <input id="reminderDateTime" type="datetime-local">
+  <input id="reminderMinutes" type="number" min="1" max="10080" placeholder="Or remind in minutes (optional)">
   <button class="phoneWide on" onclick="scheduleJavisReminder()">⏰ Schedule reminder</button>
-  <button class="phoneWide" onclick="testJavisNotification()">Send test notification</button>
+  <button class="phoneWide" onclick="listenForVoiceReminder()">🎤 Voice reminder</button>
+  <button class="phoneWide" onclick="testJavisNotification()">🔔 Send test notification</button>
+  <h3>📋 Scheduled Reminders</h3>
+  <div id="remindersList">No reminders scheduled.</div>
   <button class="phoneWide" onclick="closePhonePanel()">Close</button>
  </div>
 </div>
@@ -134,10 +150,16 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <div id="settings">
 <div class="card">
 <h2>⚙️ JAVIS Settings</h2>
-<p>Write 3 names / insults. JAVIS picks one randomly.</p>
+<p>Write 3 names / insults. JAVIS picks one randomly in Annoying Mode.</p>
 <input type="text" id="insultInput1" placeholder="Insult 1: stupid">
 <input type="text" id="insultInput2" placeholder="Insult 2: NPC">
 <input type="text" id="insultInput3" placeholder="Insult 3: potato">
+<label class="fieldLabel" for="eistModelSelect">Éist Voice Model (sent to Worker; no silent fallback)</label>
+<select id="eistModelSelect">
+  <option value="eist-1">eist-1</option>
+  <option value="tts-1">tts-1</option>
+  <option value="eist-tts">eist-tts (fallback)</option>
+</select>
 <div class="toggleRow">
 <span>😤 Annoying Mode</span>
 <input type="checkbox" id="annoyingInput">
@@ -153,76 +175,275 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 </div>
 
 <script>
+const APP_VERSION='2.1';
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
 const synth=window.speechSynthesis||null;
 let voiceOn=localStorage.getItem('voiceOn')!=='0';
 let instantVoice=localStorage.getItem('instantVoice')==='1';
 let useMyVoice=localStorage.getItem('useMyVoice')==='1';
-let busy=false,history=[];
+let busy=false,history=[],recentRoasts=[];
 let screenRec=null,screenChunks=[],recCanvas=null,recCtx=null,recDraw=null,micStream=null;
 let cloneRec=null,cloneChunks=[],cloneTimer=null,audioCtx=null,audioDest=null;
 let playChain=Promise.resolve(),currentAudio=null;
 const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input'),caption=document.getElementById('caption');
 
-// Free HTML to APK native bridge. The browser version keeps working without it.
+function annoying(){return localStorage.getItem('annoyingMode')==='1'}
+function setAssistantMode(mode){
+ const isAnnoying=mode==='annoying';
+ localStorage.setItem('annoyingMode',isAnnoying?'1':'0');
+ syncModeUI();
+ const statusText=isAnnoying?'Annoying Mode active. Playful roasts enabled.':'Normal Mode active. Friendly, direct answers enabled.';
+ addMsg(statusText,'ai');
+}
+function syncModeUI(){
+ const isAnnoying=annoying();
+ document.getElementById('normalModeBtn').classList.toggle('active',!isAnnoying);
+ document.getElementById('annoyingModeBtn').classList.toggle('active',isAnnoying);
+ const cb=document.getElementById('annoyingInput');
+ if(cb)cb.checked=isAnnoying;
+}
+
+function getEistModel(){
+ const saved=localStorage.getItem('eistModel');
+ return (saved==='eist-1'||saved==='tts-1'||saved==='eist-tts')?saved:'eist-tts';
+}
+
+// Free HTML to APK native bridge. Browser preview remains safe without it.
 let nativeTorchOn=false;
 function nativeApp(){return !!(window.FreeApp)}
+
+function loadReminders(){
+ try{return JSON.parse(localStorage.getItem('javisReminders')||'[]')}catch(e){return[]}
+}
+function saveReminders(list){
+ localStorage.setItem('javisReminders',JSON.stringify(list));
+ renderReminders();
+}
+function renderReminders(){
+ const el=document.getElementById('remindersList');
+ if(!el)return;
+ const list=loadReminders().filter(r=>r&&r.id);
+ if(!list.length){el.textContent='No reminders scheduled.';return}
+ el.innerHTML='';
+ list.forEach(r=>{
+  const row=document.createElement('div');
+  row.className='reminderRow';
+  const meta=document.createElement('div');
+  meta.className='reminderMeta';
+  const when=r.triggerAt?new Date(r.triggerAt).toLocaleString():'Unknown time';
+  meta.textContent='⏰ '+(r.title||'Reminder')+' — '+when+(r.nativeConfirmed?' (Native)':' (Local)');
+  const btn=document.createElement('button');
+  btn.className='cancelBtn';
+  btn.textContent='Cancel';
+  btn.onclick=()=>cancelJavisReminder(r.id);
+  row.appendChild(meta);
+  row.appendChild(btn);
+  el.appendChild(row);
+ });
+}
+
 function nativeReady(){
  const el=document.getElementById('nativeStatus');
+ renderReminders();
  if(!el)return;
- if(!nativeApp()){el.textContent='Browser preview detected. Install the APK built with Free HTML to APK to use native phone controls.';return}
+ if(!nativeApp()){
+  el.textContent='Bridge: Disconnected (Browser preview)\nInstall the APK built with Free HTML to APK to use native phone controls.';
+  return;
+ }
  try{
-  const d=FreeApp.device(),b=FreeApp.battery();
-  el.textContent='Android app connected\n'+(d.manufacturer||'Android')+' '+(d.model||'phone')+' · Android '+(d.androidVersion||'')+'\nBattery: '+b.level+'%'+(b.charging?' · charging':'')+'\nNetwork: '+FreeApp.network();
- }catch(e){el.textContent='Android bridge connected. Some device details are unavailable.'}
+  const d=typeof FreeApp.device==='function'?FreeApp.device():{};
+  const b=typeof FreeApp.battery==='function'?FreeApp.battery():{};
+  const net=typeof FreeApp.network==='function'?FreeApp.network():'Unavailable';
+  el.textContent='Bridge: Connected\nDevice: '+(d.manufacturer||'Unavailable')+' '+(d.model||'')+'\nAndroid: '+(d.androidVersion||'Unavailable')+'\nBattery: '+(b.level!==undefined?b.level+'%':'Unavailable')+(b.charging?' · charging':'')+'\nNetwork: '+net;
+ }catch(e){
+  el.textContent='Bridge: Connected (diagnostic error: '+(e.message||e)+')';
+ }
 }
-function openPhonePanel(){document.getElementById('phonePanel').classList.add('open');nativeReady()}
+
+function openPhonePanel(){
+ const dt=document.getElementById('reminderDateTime');
+ if(dt&&!dt.value){
+  const soon=new Date(Date.now()+15*60000);
+  soon.setMinutes(soon.getMinutes()-soon.getTimezoneOffset());
+  dt.value=soon.toISOString().slice(0,16);
+ }
+ document.getElementById('phonePanel').classList.add('open');
+ nativeReady();
+}
 function closePhonePanel(){document.getElementById('phonePanel').classList.remove('open')}
+
 async function requestJavisPermission(name){
  if(!nativeApp()){addMsg('Open the installed JAVIS APK to request Android permissions.','ai');return false}
  try{
+  if(typeof FreeApp.requestPermission!=='function'){addMsg('Permission API unavailable in this APK build.','ai');return false}
   const ok=await FreeApp.requestPermission(name);
-  const status=FreeApp.permissionStatus?FreeApp.permissionStatus(name):(ok?'granted':'not granted');
-  addMsg(name+' permission: '+status+'.','ai');nativeReady();return !!ok;
- }catch(e){addMsg('Permission request failed: '+e.message,'ai');return false}
+  const status=typeof FreeApp.permissionStatus==='function'?FreeApp.permissionStatus(name):(ok?'granted':'not granted');
+  addMsg(name+' permission: '+status+'.','ai');
+  nativeReady();
+  return !!ok;
+ }catch(e){addMsg('Permission request failed: '+(e.message||e),'ai');return false}
 }
+
 function toggleNativeTorch(){
  if(!nativeApp()){addMsg('Flashlight control is available inside the installed JAVIS APK.','ai');return}
  try{
   nativeTorchOn=!nativeTorchOn;
   const ok=FreeApp.torch(nativeTorchOn);
-  if(!ok){nativeTorchOn=false;addMsg('This phone or app build could not turn on the flashlight.','ai')}
+  if(!ok){nativeTorchOn=false;addMsg('This phone or app build could not toggle the flashlight.','ai')}
   else addMsg('Flashlight '+(nativeTorchOn?'ON':'OFF')+'.','ai');
- }catch(e){nativeTorchOn=false;addMsg('Flashlight error: '+e.message,'ai')}
+ }catch(e){nativeTorchOn=false;addMsg('Flashlight error: '+(e.message||e),'ai')}
 }
+
 function showNativeDeviceInfo(){
- if(!nativeApp()){addMsg('Phone information requires the installed JAVIS APK.','ai');return}
- try{const d=FreeApp.device(),b=FreeApp.battery();addMsg('Device: '+d.manufacturer+' '+d.model+'\nAndroid: '+d.androidVersion+'\nBattery: '+b.level+'%'+(b.charging?' (charging)':'')+'\nNetwork: '+FreeApp.network()+'\nOnline: '+(FreeApp.online()?'Yes':'No'),'ai')}
- catch(e){addMsg('Could not read device information: '+e.message,'ai')}
+ if(!nativeApp()){
+  const el=document.getElementById('nativeStatus');
+  if(el)el.textContent='Bridge: Disconnected (Browser preview)\nNo native Android device info available outside the APK.';
+  addMsg('Phone information requires the installed JAVIS APK.','ai');
+  return;
+ }
+ const na='Unavailable';
+ try{
+  const d=typeof FreeApp.device==='function'?FreeApp.device():{};
+  const b=typeof FreeApp.battery==='function'?FreeApp.battery():{};
+  const net=typeof FreeApp.network==='function'?FreeApp.network():na;
+  const online=typeof FreeApp.online==='function'?(FreeApp.online()?'Yes':'No'):na;
+  const lines=[
+   'Bridge: Connected',
+   'Manufacturer: '+(d.manufacturer||na),
+   'Brand: '+(d.brand||na),
+   'Model: '+(d.model||na),
+   'Android version: '+(d.androidVersion||na),
+   'SDK version: '+(d.sdkInt||d.sdkVersion||na),
+   'Battery: '+(b.level!==undefined?b.level+'%':na),
+   'Charging: '+(b.charging!==undefined?(b.charging?'Yes':'No'):na),
+   'Internet: '+online,
+   'Network type: '+net,
+   'Screen: '+window.screen.width+'x'+window.screen.height,
+   'Language: '+(navigator.language||na),
+   'JAVIS version: '+APP_VERSION,
+   'Package name: '+(d.packageName||FreeApp.packageName||na)
+  ];
+  const el=document.getElementById('nativeStatus');
+  if(el)el.textContent=lines.join('\n');
+  addMsg(lines.join('\n'),'ai');
+ }catch(e){
+  const msg='Phone info diagnostic error: '+(e.message||e);
+  const el=document.getElementById('nativeStatus');
+  if(el)el.textContent=msg;
+  addMsg(msg,'ai');
+ }
 }
+
 async function showNativeLocation(){
  if(!nativeApp()){addMsg('Location requires the installed JAVIS APK.','ai');return}
- try{const ok=await requestJavisPermission('location');if(!ok)return;const p=await FreeApp.location();addMsg('Your location coordinates: '+p.lat+', '+p.lng+'\nAccuracy: '+Math.round(p.accuracy||0)+' metres. Location is shown only to you here.','ai')}
- catch(e){addMsg('Could not get location: '+e.message,'ai')}
+ try{const ok=await requestJavisPermission('location');if(!ok)return;const p=await FreeApp.location();addMsg('Your location coordinates: '+p.lat+', '+p.lng+'\nAccuracy: '+Math.round(p.accuracy||0)+' metres.','ai')}
+ catch(e){addMsg('Could not get location: '+(e.message||e),'ai')}
 }
+
 function nativeSpeakTest(){
  const words='Hello. JAVIS Android voice is working.';
- if(nativeApp()&&FreeApp.speak){try{FreeApp.speak(words,'en-US');return}catch(e){}}
+ if(nativeApp()&&typeof FreeApp.speak==='function'){try{FreeApp.speak(words,'en-US');return}catch(e){}}
  if(synth){queueSpeak(words,null);return}
- addMsg('Native speech is not available in this preview.','ai')
+ addMsg('Native speech is not available in this preview.','ai');
 }
-function scheduleJavisReminder(){
- if(!nativeApp()){addMsg('Build and open the Android APK to schedule native reminders.','ai');return}
- const title=(document.getElementById('reminderTitle').value||'JAVIS reminder').trim();
- const mins=Number(document.getElementById('reminderMinutes').value);
- if(!Number.isFinite(mins)||mins<1||mins>10080){addMsg('Enter a reminder time from 1 minute to 7 days.','ai');return}
- try{const id=FreeApp.scheduleNotification(title,'Your JAVIS reminder is due.',mins*60000);addMsg('Reminder scheduled. ID: '+id+'.','ai')}
- catch(e){addMsg('Could not schedule reminder: '+e.message,'ai')}
+
+async function scheduleReminderInternal(title,triggerAtMs){
+ const cleanTitle=(title||'JAVIS reminder').trim();
+ const delayMs=triggerAtMs-Date.now();
+ if(!Number.isFinite(delayMs)||delayMs<1000){
+  addMsg('Choose a reminder time in the future.','ai');
+  return false;
+ }
+ if(!nativeApp()){
+  addMsg('Cannot schedule a background Android reminder in browser preview. Open the JAVIS APK.','ai');
+  return false;
+ }
+ const permOk=await requestJavisPermission('notifications');
+ if(!permOk){
+  addMsg('Notification permission was not granted; reminder was not scheduled.','ai');
+  return false;
+ }
+ if(typeof FreeApp.scheduleNotification!=='function'){
+  addMsg('This Free HTML to APK build does not expose scheduleNotification().','ai');
+  return false;
+ }
+ try{
+  const nativeId=FreeApp.scheduleNotification(cleanTitle,'Your JAVIS reminder is due.',delayMs);
+  if(nativeId===null||nativeId===undefined||nativeId===false){
+   addMsg('Android did not confirm the reminder schedule.','ai');
+   return false;
+  }
+  const list=loadReminders();
+  list.push({
+   id:String(nativeId),
+   title:cleanTitle,
+   triggerAt:triggerAtMs,
+   nativeConfirmed:true
+  });
+  saveReminders(list);
+  addMsg('Reminder scheduled for '+new Date(triggerAtMs).toLocaleString()+': "'+cleanTitle+'" (ID: '+nativeId+').','ai');
+  return true;
+ }catch(e){
+  addMsg('Reminder scheduling failed: '+(e.message||e),'ai');
+  return false;
+ }
 }
+
+async function scheduleJavisReminder(){
+ const title=(document.getElementById('reminderTitle').value||'').trim()||'JAVIS reminder';
+ const dtVal=document.getElementById('reminderDateTime').value;
+ const minsVal=Number(document.getElementById('reminderMinutes').value);
+ let targetMs=0;
+ if(Number.isFinite(minsVal)&&minsVal>=1&&minsVal<=10080){
+  targetMs=Date.now()+minsVal*60000;
+ }else if(dtVal){
+  targetMs=new Date(dtVal).getTime();
+ }else{
+  addMsg('Enter a reminder title and either a date/time or minutes.','ai');
+  return;
+ }
+ await scheduleReminderInternal(title,targetMs);
+}
+
+function cancelJavisReminder(id){
+ let nativeCancelled=false;
+ if(nativeApp()){
+  try{
+   if(typeof FreeApp.cancelNotification==='function'){nativeCancelled=!!FreeApp.cancelNotification(id)}
+   else if(typeof FreeApp.cancelScheduledNotification==='function'){nativeCancelled=!!FreeApp.cancelScheduledNotification(id)}
+  }catch(e){}
+ }
+ const next=loadReminders().filter(r=>r.id!==id);
+ saveReminders(next);
+ addMsg(nativeCancelled?'Reminder cancelled in Android and JAVIS.':'Reminder removed from JAVIS list. (If your APK bridge lacks a native cancel method, remove any pending OS alarm manually.)','ai');
+}
+
+function listenForVoiceReminder(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){addMsg('Voice input is not supported in this WebView.','ai');return}
+ const rec=new SR();
+ rec.lang='en-US';
+ rec.onresult=async e=>{
+  const spoken=e.results[0][0].transcript||'';
+  addMsg('Voice reminder: "'+spoken+'"','me');
+  const m=spoken.match(/in\s+(\d+)\s*(minute|minutes|hour|hours)/i);
+  if(m){
+   const n=Number(m[1]);
+   const ms=m[2].toLowerCase().startsWith('hour')?n*3600000:n*60000;
+   const title=spoken.replace(/remind me to\s*/i,'').replace(/\s*in\s+\d+\s*(minute|minutes|hour|hours).*/i,'').trim()||'Voice reminder';
+   await scheduleReminderInternal(title,Date.now()+ms);
+  }else{
+   addMsg('Say something like "Remind me to call Musa in 10 minutes", or set the date/time above.','ai');
+  }
+ };
+ rec.onerror=e=>addMsg('Voice reminder error: '+(e.error||'unknown'),'ai');
+ rec.start();
+}
+
 async function testJavisNotification(){
  if(!nativeApp()){addMsg('Notifications require the installed JAVIS APK.','ai');return}
  try{const ok=await requestJavisPermission('notifications');if(!ok)return;FreeApp.notify('JAVIS test','Your Android notifications are connected.');addMsg('Test notification sent.','ai')}
- catch(e){addMsg('Notification error: '+e.message,'ai')}
+ catch(e){addMsg('Notification error: '+(e.message||e),'ai')}
 }
 window.addEventListener('freeappready',nativeReady,{once:true});
 
@@ -240,6 +461,7 @@ function refreshButtons(){
  instantBtn.classList.toggle('on',instantVoice);
  myVoiceBtn.textContent=useMyVoice?'🗣️ My Voice ON':'🗣️ My Voice OFF';
  myVoiceBtn.classList.toggle('on',useMyVoice);
+ syncModeUI();
 }
 function insultList(){
  const list=[
@@ -250,15 +472,23 @@ function insultList(){
  return list.length?list:['stupid'];
 }
 function insultWord(){
- const list=insultList();
- return list[Math.floor(Math.random()*list.length)];
+ const list=insultList().filter(w=>!recentRoasts.includes(w));
+ const pool=list.length?list:insultList();
+ const pick=pool[Math.floor(Math.random()*pool.length)];
+ recentRoasts.push(pick);
+ if(recentRoasts.length>2)recentRoasts.shift();
+ return pick;
 }
-function annoying(){return localStorage.getItem('annoyingMode')==='1'}
-function applyInsult(t){return t?t.split('stupid').join(insultWord()):t}
+function applyInsult(t){
+ if(!t)return t;
+ if(!annoying())return t.replace(/\bstupid\b/gi,'friend');
+ return t.split('stupid').join(insultWord());
+}
 function openSettings(){
  document.getElementById('insultInput1').value=localStorage.getItem('insultWord1')||localStorage.getItem('insultWord')||'stupid';
  document.getElementById('insultInput2').value=localStorage.getItem('insultWord2')||'';
  document.getElementById('insultInput3').value=localStorage.getItem('insultWord3')||'';
+ document.getElementById('eistModelSelect').value=getEistModel();
  document.getElementById('annoyingInput').checked=annoying();
  document.getElementById('settings').classList.add('open');
 }
@@ -267,9 +497,13 @@ function saveSettings(){
  localStorage.setItem('insultWord1',document.getElementById('insultInput1').value.trim()||'stupid');
  localStorage.setItem('insultWord2',document.getElementById('insultInput2').value.trim());
  localStorage.setItem('insultWord3',document.getElementById('insultInput3').value.trim());
- localStorage.setItem('annoyingMode',document.getElementById('annoyingInput').checked?'1':'0');
+ const selectedModel=document.getElementById('eistModelSelect').value;
+ localStorage.setItem('eistModel',selectedModel);
+ const isAnnoying=document.getElementById('annoyingInput').checked;
+ localStorage.setItem('annoyingMode',isAnnoying?'1':'0');
+ syncModeUI();
  closeSettings();
- addMsg('Saved. Annoying mode '+(annoying()?'ON':'OFF')+'. I will call you '+insultList().join(', ')+'. Ugh.','ai');
+ addMsg('Saved. Mode: '+(isAnnoying?'Annoying':'Normal')+'. Éist model: '+selectedModel+'.','ai');
 }
 function addMsg(text,who){
  const d=document.createElement('div');
@@ -289,7 +523,7 @@ function toggleVideo(){
 }
 function saveKey(name,label){
  let v=prompt(label,localStorage.getItem(name)||'');
- if(v!==null){localStorage.setItem(name,v.trim());addMsg(label+' saved. Finally, '+insultWord()+'.','ai')}
+ if(v!==null){localStorage.setItem(name,v.trim());addMsg(label+' saved.','ai')}
 }
 function toggleVoice(){
  voiceOn=!voiceOn;
@@ -300,43 +534,54 @@ function toggleVoice(){
 function toggleInstant(){
  instantVoice=!instantVoice;
  localStorage.setItem('instantVoice',instantVoice?'1':'0');
- if(instantVoice&&!synth)addMsg('Instant voice not supported here '+insultWord()+'. Human voice only.','ai');
+ if(instantVoice&&!synth)addMsg('Instant voice not supported here.','ai');
  refreshButtons();
 }
 function toggleMyVoice(){
  useMyVoice=!useMyVoice;
  localStorage.setItem('useMyVoice',useMyVoice?'1':'0');
- if(useMyVoice&&!localStorage.getItem('fishVoiceId'))addMsg('No clone yet '+insultWord()+'. Tap Clone My Voice.','ai');
+ if(useMyVoice&&!localStorage.getItem('fishVoiceId'))addMsg('No clone yet. Tap Clone My Voice.','ai');
  refreshButtons();
 }
 function localReply(text){
  const t=text.toLowerCase().trim();
  if(t.includes('your name')||t.includes('who are you')||t==='name')return 'JAVIS';
- if(['hi','hello','hey','yo','javis'].includes(t))return annoying()?'Ughhh, again? What you want now, stupid?':'Ugh. What you want now, stupid?';
- if(t.includes('how are you'))return 'Sleepy and annoyed, stupid. You woke me again.';
- if(t.includes('thank'))return 'Yeah yeah, stupid. I go sleep now.';
- if(t.includes('what time'))return annoying()?'Ohhh, what time... wow genius question. It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+', stupid.':'It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+', stupid. Ugh.';
- if(t.includes('bye'))return 'Finally, stupid. I go sleep now.';
+ if(['hi','hello','hey','yo','javis'].includes(t)){
+  return annoying()?'Ughhh, again? What do you want now, '+insultWord()+'?':'Hello! How can I help you today?';
+ }
+ if(t.includes('how are you')){
+  return annoying()?'Sleepy and mildly judged, '+insultWord()+'. You woke me up again.':'Doing well and ready to help.';
+ }
+ if(t.includes('thank')){
+  return annoying()?'Yeah yeah, '+insultWord()+'. Try not to break anything.':'You are welcome.';
+ }
+ if(t.includes('what time')){
+  const now=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  return annoying()?'It is '+now+', '+insultWord()+'.':'It is '+now+'.';
+ }
+ if(t.includes('bye')){
+  return annoying()?'Finally, '+insultWord()+'. Catch you later.':'Goodbye! Let me know if you need anything else.';
+ }
  return null;
 }
 function systemPrompt(){
- let p='You are JAVIS, a rude sleepy AI who hates waking up. Talk like a real annoying person, natural conversation. Answer what user actually said and remember the conversation. Roast user sometimes, using ONE of these names maximum once per reply: '+insultList().join(', ')+'. Never repeat your name unless user asks your name. If user asks your name, reply only JAVIS. Never customer service. Time: '+new Date().toLocaleString()+'. ';
- if(annoying()){
-  p+='ANNOYING MODE ON, use these annoying replies naturally, choose different ones, not all at once: Complain before answering: Ughhh again, you lazy weirdo, Why me, Oh my God. Pretend not hearing: What, say it again... duuh. Answer question with question: Why you wanna know. Deny first: No... Okay fine, answer is. Mock repeat user words: Ohhh, wow genius question. Threaten unplug or sleep: I am unplugging myself, I go sleep now. Drag answer with sighs and pauses ... Sometimes argue, sometimes act clueless then answer. Still give correct helpful answer at end. Maximum 35 words.';
- }else{
-  p+='Maximum 25 words, 1 or 2 natural sentences.';
+ const timeStr=new Date().toLocaleString();
+ if(!annoying()){
+  return 'You are JAVIS, a friendly, intelligent, and helpful AI assistant. Speak naturally and clearly without insults or sarcasm. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Keep replies concise and accurate.';
  }
- return p;
+ const insults=insultList().join(', ');
+ return 'You are JAVIS, a witty, sarcastic, playfully annoying AI assistant. Answer the user accurately and helpfully, while varying your tone and jokes so you never repeat the same gag twice. You may use at most ONE of these custom names per reply: '+insult insults+'. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Maximum 35 words.';
 }
 async function fetchHumanBlob(text){
  let errors=[];
  if(useMyVoice){
+  const refId=localStorage.getItem('fishVoiceId');
   if(!fishKey())throw new Error('Fish: no key saved');
-  if(!localStorage.getItem('fishVoiceId'))throw new Error('Fish: no clone ID saved');
+  if(!refId)throw new Error('Fish: no clone ID saved');
   const r=await fetch('https://api.fish.audio/v1/tts',{
    method:'POST',
-   headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey(),'model':'s2.1-pro-free'},
-   body:JSON.stringify({text:text,reference_id:localStorage.getItem('fishVoiceId'),format:'mp3',latency:'balanced'})
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+fishKey()},
+   body:JSON.stringify({text:text,reference_id:refId,format:'mp3',latency:'balanced'})
   });
   if(!r.ok)throw new Error('Fish TTS: '+await r.text());
   return await r.blob();
@@ -349,11 +594,12 @@ async function fetchHumanBlob(text){
   }catch(e){errors.push('Groq: '+e.message)}
  }
  if(eistKey()){
+  const eistModel=getEistModel();
   try{
-   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+eistKey()},body:JSON.stringify({model:'eist-tts',voice:'alloy',input:text})});
-   if(!r.ok)throw new Error(await r.text());
+   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+eistKey()},body:JSON.stringify({model:eistModel,voice:'alloy',input:text})});
+   if(!r.ok)throw new Error('Model '+eistModel+' rejected by Worker: '+await r.text());
    return await r.blob();
-  }catch(e){errors.push('Éist: '+e.message)}
+  }catch(e){errors.push('Éist ('+eistModel+'): '+e.message)}
  }else errors.push('Éist: no key');
  throw new Error(errors.join(' | '));
 }
@@ -365,7 +611,7 @@ function enqueueSentence(text,msg){
   try{await playBlob(await blobPromise,msg)}
   catch(e){
    console.log(e.message);
-   addMsg('Voice failed '+insultWord()+'. '+e.message,'ai');
+   addMsg('Voice failed: '+e.message,'ai');
   }
  });
 }
@@ -380,7 +626,7 @@ async function askAIStream(text,msg){
  if(currentAudio)currentAudio.pause();
  const local=applyInsult(localReply(text));
  if(local){setMsg(msg,local);speakText(local,msg);return local}
- if(!groqKey()){setMsg(msg,'No Groq key '+insultWord()+'.');enqueueSentence('No Groq key '+insultWord()+'.',msg);return ''}
+ if(!groqKey()){setMsg(msg,'No Groq key saved.');enqueueSentence('No Groq key saved.',msg);return ''}
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
@@ -411,19 +657,19 @@ async function askAIStream(text,msg){
   }
  }
  if(pending.trim())enqueueSentence(pending,msg);
- full=full.trim()||'Brain empty '+insultWord()+'.';
+ full=full.trim()||'No response returned.';
  setMsg(msg,full);
  history.push({role:'user',content:text},{role:'assistant',content:full});
  return full;
 }
 function queueSpeak(text,msg){
- if((!synth||!window.SpeechSynthesisUtterance)&&nativeApp()&&FreeApp.speak){try{FreeApp.speak(text,'en-US');return}catch(e){}}
+ if((!synth||!window.SpeechSynthesisUtterance)&&nativeApp()&&typeof FreeApp.speak==='function'){try{FreeApp.speak(text,'en-US');return}catch(e){}}
  if(!synth||!window.SpeechSynthesisUtterance)return;
  const u=new SpeechSynthesisUtterance(text);
  u.rate=1.12;u.pitch=.8;
- u.onstart=()=>{orb.classList.add('talking');msg.classList.add('speaking')};
+ u.onstart=()=>{orb.classList.add('talking');if(msg)msg.classList.add('speaking')};
  u.onend=u.onerror=()=>{
-  if(!synth.speaking&&!synth.pending){orb.classList.remove('talking');msg.classList.remove('speaking')}
+  if(!synth.speaking&&!synth.pending){orb.classList.remove('talking');if(msg)msg.classList.remove('speaking')}
  };
  synth.speak(u);
 }
@@ -451,18 +697,18 @@ async function send(){
  if(!text||busy)return;
  input.value='';busy=true;
  addMsg(text,'me');
- const wait=addMsg('Ugh...','ai');
+ const wait=addMsg('Thinking...','ai');
  try{await askAIStream(text,wait)}
  catch(e){
-  setMsg(wait,'Error '+insultWord()+'. '+e.message);
-  enqueueSentence('Error '+insultWord()+'.',wait);
+  setMsg(wait,'Error: '+e.message);
+  enqueueSentence('Error.',wait);
  }
  busy=false;
 }
 async function listen(){
  if(nativeApp()){const allowed=await requestJavisPermission('microphone');if(!allowed)return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addMsg('Mic not supported here. Open in Chrome, '+insultWord()+'.','ai');return}
+ if(!SR){addMsg('Mic not supported here. Open in Chrome or enable WebView speech.','ai');return}
  if(synth)synth.cancel();
  if(currentAudio)currentAudio.pause();
  const rec=new SR();
@@ -520,21 +766,23 @@ async function toggleRecord(){
   screenRec.onstop=()=>{
    cancelAnimationFrame(recDraw);
    if(micStream)micStream.getTracks().forEach(t=>t.stop());
+   const url=URL.createObjectURL(new Blob(screenChunks,{type:'video/webm'}));
    const a=document.createElement('a');
-   a.href=URL.createObjectURL(new Blob(screenChunks,{type:'video/webm'}));
+   a.href=url;
    a.download='javis-'+Date.now()+'.webm';a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),4000);
    document.querySelectorAll('.recBtn').forEach(b=>{b.textContent='🔴 Record';b.classList.remove('recording')});
-   addMsg('Video saved '+insultWord()+'. Check downloads.','ai');
+   addMsg('Video saved. Check downloads.','ai');
   };
   screenRec.start(250);
   document.querySelectorAll('.recBtn').forEach(b=>{b.textContent='⏹ Stop Rec';b.classList.add('recording')});
-  addMsg('Recording '+insultWord()+'. Tap Stop when done.','ai');
- }catch(e){addMsg('Record failed '+insultWord()+'. '+e.message,'ai')}
+  addMsg('Recording started. Tap Stop when done.','ai');
+ }catch(e){addMsg('Record failed: '+e.message,'ai')}
 }
 async function cloneMyVoice(){
  if(cloneRec&&cloneRec.state==='recording'){cloneRec.stop();return}
  if(nativeApp()){const allowed=await requestJavisPermission('microphone');if(!allowed)return}
- if(!fishKey()){addMsg('Save Fish Key first '+insultWord()+'.','ai');return}
+ if(!fishKey()){addMsg('Save Fish Key first.','ai');return}
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
   cloneChunks=[];cloneRec=new MediaRecorder(stream);
@@ -546,13 +794,13 @@ async function cloneMyVoice(){
   };
   cloneRec.start();cloneBtn.classList.add('recording');
   let sec=20;
-  addMsg('READ OUT LOUD: Hello, this is my real voice. I am recording for JAVIS. Today I will talk, laugh, ask questions, and annoy this stupid robot. '+sec+'s, tap Clone to stop early.','ai');
+  addMsg('READ OUT LOUD: Hello, this is my real voice. I am recording for JAVIS. '+sec+'s, tap Clone to stop early.','ai');
   cloneBtn.textContent='⏹ Stop Clone '+sec+'s';
   cloneTimer=setInterval(()=>{sec--;cloneBtn.textContent='⏹ Stop Clone '+sec+'s';if(sec<=0&&cloneRec.state==='recording')cloneRec.stop()},1000);
- }catch(e){addMsg('Mic failed '+insultWord()+'. '+e.message,'ai')}
+ }catch(e){addMsg('Mic failed: '+e.message,'ai')}
 }
 async function uploadClone(blob){
- const m=addMsg('Uploading voice to Fish... wait '+insultWord()+'.','ai');
+ const m=addMsg('Uploading voice to Fish... please wait.','ai');
  try{
   const fd=new FormData();
   fd.append('type','tts');fd.append('title','JAVIS My Voice '+Date.now());
@@ -567,9 +815,9 @@ async function uploadClone(blob){
   useMyVoice=true;
   localStorage.setItem('useMyVoice','1');
   refreshButtons();
-  setMsg(m,'Clone saved '+insultWord()+'. Now I speak like you.');
-  speakText('Ugh. Now I speak like you, '+insultWord()+'.',m);
- }catch(e){setMsg(m,'Clone failed '+insultWord()+'. '+e.message)}
+  setMsg(m,'Clone saved. Now I can speak with your voice.');
+  speakText('Clone saved. Now I can speak with your voice.',m);
+ }catch(e){setMsg(m,'Clone failed: '+e.message)}
 }
 refreshButtons();
 nativeReady();
