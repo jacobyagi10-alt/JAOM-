@@ -67,6 +67,16 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 .saveBtn{background:linear-gradient(135deg,#7c3aed,#db2777)!important;border:0!important}
 .toggleRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:15px;margin:10px 0;font-weight:800}
 .toggleRow input{width:24px;height:24px;accent-color:#db2777}
+
+#phonePanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:30;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+#phonePanel.open{display:flex}
+.phoneCard{width:100%;max-width:460px;max-height:90dvh;overflow-y:auto;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.phoneCard h2{margin:0 0 8px}.phoneCard p{color:#c4b5fd;font-size:13px;line-height:1.45}
+.phoneGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.phoneGrid button{white-space:normal;min-height:58px;border-radius:15px;padding:10px}
+.phoneWide{width:100%;border-radius:14px;margin-top:8px}
+#nativeStatus{padding:12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:13px;white-space:pre-wrap;line-height:1.5;margin:10px 0}
+.phoneCard input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:white;font-size:16px;margin:5px 0}
 </style>
 </head>
 <body>
@@ -92,10 +102,33 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <button id="myVoiceBtn" onclick="toggleMyVoice()">🗣️ My Voice</button>
 <button id="cloneBtn" onclick="cloneMyVoice()">🎙️ Clone My Voice</button>
 <button onclick="toggleVideo()">🎬 Video</button>
+<button onclick="openPhonePanel()">📱 Phone</button>
 <button onclick="openSettings()">⚙️ Settings</button>
 <button onclick="saveKey('groqKey','Groq key')">🔑 Groq Key</button>
 <button onclick="saveKey('eistKey','Éist key')">🔑 Éist Key</button>
 <button onclick="saveKey('fishKey','Fish key')">🔑 Fish Key</button>
+</div>
+
+
+<div id="phonePanel">
+ <div class="phoneCard">
+  <h2>📱 JAVIS Phone Controls</h2>
+  <p>Native Android tools for the Free HTML to APK app. JAVIS asks for permission when you use a feature. Only enable the permissions you actually need in the APK builder.</p>
+  <div id="nativeStatus">Checking Android bridge…</div>
+  <div class="phoneGrid">
+   <button onclick="requestJavisPermission('microphone')">🎤 Microphone permission</button>
+   <button onclick="requestJavisPermission('notifications')">🔔 Notification permission</button>
+   <button onclick="toggleNativeTorch()">🔦 Flashlight ON/OFF</button>
+   <button onclick="showNativeDeviceInfo()">📊 Phone information</button>
+   <button onclick="showNativeLocation()">📍 My location</button>
+   <button onclick="nativeSpeakTest()">🗣️ Test Android voice</button>
+  </div>
+  <input id="reminderTitle" type="text" placeholder="Reminder title">
+  <input id="reminderMinutes" type="number" min="1" max="10080" placeholder="Remind me in how many minutes?">
+  <button class="phoneWide on" onclick="scheduleJavisReminder()">⏰ Schedule reminder</button>
+  <button class="phoneWide" onclick="testJavisNotification()">Send test notification</button>
+  <button class="phoneWide" onclick="closePhonePanel()">Close</button>
+ </div>
 </div>
 
 <div id="settings">
@@ -130,11 +163,75 @@ let screenRec=null,screenChunks=[],recCanvas=null,recCtx=null,recDraw=null,micSt
 let cloneRec=null,cloneChunks=[],cloneTimer=null,audioCtx=null,audioDest=null;
 let playChain=Promise.resolve(),currentAudio=null;
 const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input'),caption=document.getElementById('caption');
+
+// Free HTML to APK native bridge. The browser version keeps working without it.
+let nativeTorchOn=false;
+function nativeApp(){return !!(window.FreeApp)}
+function nativeReady(){
+ const el=document.getElementById('nativeStatus');
+ if(!el)return;
+ if(!nativeApp()){el.textContent='Browser preview detected. Install the APK built with Free HTML to APK to use native phone controls.';return}
+ try{
+  const d=FreeApp.device(),b=FreeApp.battery();
+  el.textContent='Android app connected\n'+(d.manufacturer||'Android')+' '+(d.model||'phone')+' · Android '+(d.androidVersion||'')+'\nBattery: '+b.level+'%'+(b.charging?' · charging':'')+'\nNetwork: '+FreeApp.network();
+ }catch(e){el.textContent='Android bridge connected. Some device details are unavailable.'}
+}
+function openPhonePanel(){document.getElementById('phonePanel').classList.add('open');nativeReady()}
+function closePhonePanel(){document.getElementById('phonePanel').classList.remove('open')}
+async function requestJavisPermission(name){
+ if(!nativeApp()){addMsg('Open the installed JAVIS APK to request Android permissions.','ai');return false}
+ try{
+  const ok=await FreeApp.requestPermission(name);
+  const status=FreeApp.permissionStatus?FreeApp.permissionStatus(name):(ok?'granted':'not granted');
+  addMsg(name+' permission: '+status+'.','ai');nativeReady();return !!ok;
+ }catch(e){addMsg('Permission request failed: '+e.message,'ai');return false}
+}
+function toggleNativeTorch(){
+ if(!nativeApp()){addMsg('Flashlight control is available inside the installed JAVIS APK.','ai');return}
+ try{
+  nativeTorchOn=!nativeTorchOn;
+  const ok=FreeApp.torch(nativeTorchOn);
+  if(!ok){nativeTorchOn=false;addMsg('This phone or app build could not turn on the flashlight.','ai')}
+  else addMsg('Flashlight '+(nativeTorchOn?'ON':'OFF')+'.','ai');
+ }catch(e){nativeTorchOn=false;addMsg('Flashlight error: '+e.message,'ai')}
+}
+function showNativeDeviceInfo(){
+ if(!nativeApp()){addMsg('Phone information requires the installed JAVIS APK.','ai');return}
+ try{const d=FreeApp.device(),b=FreeApp.battery();addMsg('Device: '+d.manufacturer+' '+d.model+'\nAndroid: '+d.androidVersion+'\nBattery: '+b.level+'%'+(b.charging?' (charging)':'')+'\nNetwork: '+FreeApp.network()+'\nOnline: '+(FreeApp.online()?'Yes':'No'),'ai')}
+ catch(e){addMsg('Could not read device information: '+e.message,'ai')}
+}
+async function showNativeLocation(){
+ if(!nativeApp()){addMsg('Location requires the installed JAVIS APK.','ai');return}
+ try{const ok=await requestJavisPermission('location');if(!ok)return;const p=await FreeApp.location();addMsg('Your location coordinates: '+p.lat+', '+p.lng+'\nAccuracy: '+Math.round(p.accuracy||0)+' metres. Location is shown only to you here.','ai')}
+ catch(e){addMsg('Could not get location: '+e.message,'ai')}
+}
+function nativeSpeakTest(){
+ const words='Hello. JAVIS Android voice is working.';
+ if(nativeApp()&&FreeApp.speak){try{FreeApp.speak(words,'en-US');return}catch(e){}}
+ if(synth){queueSpeak(words,null);return}
+ addMsg('Native speech is not available in this preview.','ai')
+}
+function scheduleJavisReminder(){
+ if(!nativeApp()){addMsg('Build and open the Android APK to schedule native reminders.','ai');return}
+ const title=(document.getElementById('reminderTitle').value||'JAVIS reminder').trim();
+ const mins=Number(document.getElementById('reminderMinutes').value);
+ if(!Number.isFinite(mins)||mins<1||mins>10080){addMsg('Enter a reminder time from 1 minute to 7 days.','ai');return}
+ try{const id=FreeApp.scheduleNotification(title,'Your JAVIS reminder is due.',mins*60000);addMsg('Reminder scheduled. ID: '+id+'.','ai')}
+ catch(e){addMsg('Could not schedule reminder: '+e.message,'ai')}
+}
+async function testJavisNotification(){
+ if(!nativeApp()){addMsg('Notifications require the installed JAVIS APK.','ai');return}
+ try{const ok=await requestJavisPermission('notifications');if(!ok)return;FreeApp.notify('JAVIS test','Your Android notifications are connected.');addMsg('Test notification sent.','ai')}
+ catch(e){addMsg('Notification error: '+e.message,'ai')}
+}
+window.addEventListener('freeappready',nativeReady,{once:true});
+
 const groqKey=()=>localStorage.getItem('groqKey')||'';
 const eistKey=()=>localStorage.getItem('eistKey')||'';
 const fishKey=()=>localStorage.getItem('fishKey')||'';
 if(synth)synth.getVoices();
 document.addEventListener('touchstart',()=>ensureAudio(),{once:true});
+document.getElementById('phonePanel').addEventListener('click',e=>{if(e.target.id==='phonePanel')closePhonePanel()});
 
 function refreshButtons(){
  voiceBtn.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';
@@ -320,6 +417,7 @@ async function askAIStream(text,msg){
  return full;
 }
 function queueSpeak(text,msg){
+ if((!synth||!window.SpeechSynthesisUtterance)&&nativeApp()&&FreeApp.speak){try{FreeApp.speak(text,'en-US');return}catch(e){}}
  if(!synth||!window.SpeechSynthesisUtterance)return;
  const u=new SpeechSynthesisUtterance(text);
  u.rate=1.12;u.pitch=.8;
@@ -361,7 +459,8 @@ async function send(){
  }
  busy=false;
 }
-function listen(){
+async function listen(){
+ if(nativeApp()){const allowed=await requestJavisPermission('microphone');if(!allowed)return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){addMsg('Mic not supported here. Open in Chrome, '+insultWord()+'.','ai');return}
  if(synth)synth.cancel();
@@ -407,6 +506,7 @@ function wrapText(x,text,cx,y,maxW,lh){
 }
 async function toggleRecord(){
  if(screenRec&&screenRec.state==='recording'){screenRec.stop();return}
+ if(nativeApp()){const allowed=await requestJavisPermission('microphone');if(!allowed)return}
  try{
   ensureAudio();
   recCanvas=document.createElement('canvas');recCanvas.width=720;recCanvas.height=1280;
@@ -433,6 +533,7 @@ async function toggleRecord(){
 }
 async function cloneMyVoice(){
  if(cloneRec&&cloneRec.state==='recording'){cloneRec.stop();return}
+ if(nativeApp()){const allowed=await requestJavisPermission('microphone');if(!allowed)return}
  if(!fishKey()){addMsg('Save Fish Key first '+insultWord()+'.','ai');return}
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -471,6 +572,7 @@ async function uploadClone(blob){
  }catch(e){setMsg(m,'Clone failed '+insultWord()+'. '+e.message)}
 }
 refreshButtons();
+nativeReady();
 </script>
 </body>
 </html>
