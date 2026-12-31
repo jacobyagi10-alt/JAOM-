@@ -73,24 +73,28 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 .toggleRow input{width:24px;height:24px;accent-color:#db2777}
 .fieldLabel{display:block;font-size:12px;color:#c4b5fd;font-weight:700;margin-top:8px}
 
-#phonePanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:30;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
-#phonePanel.open{display:flex}
-.phoneCard{width:100%;max-width:470px;max-height:92dvh;overflow-y:auto;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#phonePanel,#superPanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:30;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+#phonePanel.open,#superPanel.open{display:flex}
+.phoneCard{width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .phoneCard h2{margin:0 0 8px}.phoneCard h3{margin:14px 0 6px;font-size:15px;color:#e9d5ff}.phoneCard p{color:#c4b5fd;font-size:13px;line-height:1.45}
 .phoneGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .phoneGrid button{white-space:normal;min-height:56px;border-radius:15px;padding:10px;font-size:13px}
 .phoneWide{width:100%;border-radius:14px;margin-top:8px}
-#nativeStatus{padding:12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:12.5px;white-space:pre-wrap;line-height:1.55;margin:10px 0;border:1px solid rgba(255,255,255,.1)}
-.phoneCard input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:white;font-size:15px;margin:5px 0}
+#nativeStatus,.superBox{padding:12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:12.5px;white-space:pre-wrap;line-height:1.55;margin:10px 0;border:1px solid rgba(255,255,255,.1)}
+.phoneCard input,.phoneCard textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:white;font-size:14px;margin:5px 0}
 .reminderRow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13px}
 .reminderMeta{min-width:0;overflow-wrap:anywhere}
 .cancelBtn{padding:7px 11px;border-radius:10px;background:#7f1d1d;border-color:rgba(255,255,255,.18);font-size:12px}
+.appToggle{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);margin-top:5px;font-size:13px}
+.appToggle input{width:20px;height:20px;accent-color:#a855f7}
+.dangerBtn{background:#991b1b!important;border-color:#f87171!important}
+.smallNote{font-size:11.5px;color:#94a3b8;margin-top:4px}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v2.1</div>
+<div class="status"><span class="dot"></span>Online · v2.2</div>
 </header>
 <div id="modeBar">
 <button id="normalModeBtn" class="modeBtn normalMode" onclick="setAssistantMode('normal')">✨ Normal Mode</button>
@@ -115,6 +119,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <button id="cloneBtn" onclick="cloneMyVoice()">🎙️ Clone My Voice</button>
 <button onclick="toggleVideo()">🎬 Video</button>
 <button onclick="openPhonePanel()">📱 Phone</button>
+<button onclick="openSuperPanel()">🚀 Super 2.0</button>
 <button onclick="openSettings()">⚙️ Settings</button>
 <button onclick="saveKey('groqKey','Groq key')">🔑 Groq Key</button>
 <button onclick="saveKey('eistKey','Éist key')">🔑 Éist Key</button>
@@ -124,7 +129,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <div id="phonePanel">
  <div class="phoneCard">
   <h2>📱 JAVIS Phone Controls</h2>
-  <p>Native Android tools for Free HTML to APK. Reminders require notification permission and Android background/alarm allowances on your Galaxy A24 4G.</p>
+  <p>Native Android tools for Free HTML to APK. In-app timers fire reliably while JAVIS is open; background notifications depend on your APK bridge and One UI battery settings.</p>
   <div id="nativeStatus">Checking Android bridge…</div>
   <div class="phoneGrid">
    <button onclick="requestJavisPermission('microphone')">🎤 Microphone permission</button>
@@ -144,6 +149,60 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
   <h3>📋 Scheduled Reminders</h3>
   <div id="remindersList">No reminders scheduled.</div>
   <button class="phoneWide" onclick="closePhonePanel()">Close</button>
+ </div>
+</div>
+
+<div id="superPanel">
+ <div class="phoneCard">
+  <h2>🚀 SUPER JAVIS 2.0</h2>
+  <p class="smallNote">Note: Lock-screen wake word, reading third-party app notifications, and OS-level app blocking require native Android wrapper APIs beyond a single HTML file.</p>
+
+  <h3>📞 Contacts & Emergency</h3>
+  <input id="contactName" type="text" placeholder="Contact name (e.g., Mom)">
+  <input id="contactPhone" type="tel" placeholder="Phone number (e.g., +211...)">
+  <button class="phoneWide" onclick="saveQuickContact()">💾 Save Contact</button>
+  <div class="phoneGrid">
+   <button class="dangerBtn" onclick="triggerEmergencyCall()">🚨 Emergency Call</button>
+   <button class="dangerBtn" onclick="sendEmergencySms()">📍 SOS SMS + Location</button>
+  </div>
+
+  <h3>📝 Voice Notes (Offline Brain)</h3>
+  <input id="noteInput" type="text" placeholder="Write or dictate a note...">
+  <div class="phoneGrid">
+   <button onclick="saveVoiceNote()">💾 Save Note</button>
+   <button onclick="dictateVoiceNote()">🎤 Dictate Note</button>
+  </div>
+  <div id="notesList" class="superBox">No saved notes.</div>
+
+  <h3>🔔 Notification App Choices</h3>
+  <div id="notifAppsBox"></div>
+  <div class="smallNote">Money and emergency messages always require your confirmation before sending.</div>
+
+  <h3>🎓 School, Focus & Homework</h3>
+  <input id="schoolEventInput" type="text" placeholder="Event (e.g., Math exam Dec 12 9am)">
+  <button class="phoneWide" onclick="addSchoolEvent()">📅 Add Event</button>
+  <div class="phoneGrid">
+   <button id="schoolModeBtn" onclick="toggleSuperFlag('schoolMode','School Mode')">🎓 School Mode</button>
+   <button id="focusModeBtn" onclick="toggleSuperFlag('focusMode','Focus Mode')">🔒 Focus Mode</button>
+  </div>
+  <input id="homeworkInput" type="file" accept="image/*" capture="environment">
+  <button class="phoneWide" onclick="explainHomeworkPrompt()">📷 Ask JAVIS About Homework Photo</button>
+
+  <h3>🌅 Morning Briefing & Safety</h3>
+  <button class="phoneWide on" onclick="runMorningBriefing()">☀️ Run Morning Briefing</button>
+  <div class="phoneGrid">
+   <button id="guardModeBtn" onclick="toggleSuperFlag('guardMode','Guard Mode')">🛡️ Guard Mode</button>
+   <button onclick="sendSafeHome()">🏠 Safe Home</button>
+  </div>
+
+  <h3>💾 Memory Backup & Restore</h3>
+  <div class="phoneGrid">
+   <button onclick="exportMemoryBackup()">⬇️ Export Backup</button>
+   <button onclick="importMemoryBackup()">⬆️ Import Backup</button>
+  </div>
+  <textarea id="backupArea" rows="3" placeholder="Backup JSON appears here or paste JSON to restore"></textarea>
+
+  <button class="phoneWide" onclick="closeSuperPanel()">Close</button>
  </div>
 </div>
 
@@ -182,7 +241,7 @@ window.onerror = function(msg, src, line) {
   document.body.appendChild(d);
 };
 
-const APP_VERSION='2.1';
+const APP_VERSION='2.2';
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
 const synth=window.speechSynthesis||null;
 let voiceOn=localStorage.getItem('voiceOn')!=='0';
@@ -192,6 +251,7 @@ let busy=false,history=[],recentRoasts=[];
 let screenRec=null,screenChunks=[],recCanvas=null,recCtx=null,recDraw=null,micStream=null;
 let cloneRec=null,cloneChunks=[],cloneTimer=null,audioCtx=null,audioDest=null;
 let playChain=Promise.resolve(),currentAudio=null;
+const runtimeTimers=new Map();
 const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input'),caption=document.getElementById('caption');
 const voiceBtn=document.getElementById('voiceBtn'),instantBtn=document.getElementById('instantBtn'),myVoiceBtn=document.getElementById('myVoiceBtn'),cloneBtn=document.getElementById('cloneBtn');
 
@@ -239,7 +299,7 @@ function renderReminders(){
   const meta=document.createElement('div');
   meta.className='reminderMeta';
   const when=r.triggerAt?new Date(r.triggerAt).toLocaleString():'Unknown time';
-  meta.textContent='⏰ '+(r.title||'Reminder')+' — '+when+(r.nativeConfirmed?' (Native)':' (Local)');
+  meta.textContent='⏰ '+(r.title||'Reminder')+' — '+when+(r.nativeConfirmed?' (Native+App)':' (In-App)');
   const btn=document.createElement('button');
   btn.className='cancelBtn';
   btn.textContent='Cancel';
@@ -250,12 +310,45 @@ function renderReminders(){
  });
 }
 
+function playReminderChime(){
+ try{
+  ensureAudio();
+  if(!audioCtx)return;
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.type='triangle';
+  osc.frequency.value=880;
+  gain.gain.value=0.12;
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  setTimeout(()=>{osc.stop();audioCtx&&gain.disconnect()},700);
+ }catch(e){}
+}
+
+function armInAppTimer(id,title,delayMs){
+ if(runtimeTimers.has(id))clearTimeout(runtimeTimers.get(id));
+ const handle=setTimeout(()=>{
+  runtimeTimers.delete(id);
+  const text='⏰ Reminder: '+title;
+  addMsg(text,'ai');
+  playReminderChime();
+  if(nativeApp()&&typeof FreeApp.notify==='function'){
+   try{FreeApp.notify('JAVIS Reminder',title)}catch(e){}
+  }
+  if(voiceOn)speakText('Reminder: '+title,null);
+  const next=loadReminders().filter(r=>r.id!==id);
+  saveReminders(next);
+ },Math.min(delayMs,2147483647));
+ runtimeTimers.set(id,handle);
+}
+
 function nativeReady(){
  const el=document.getElementById('nativeStatus');
  renderReminders();
  if(!el)return;
  if(!nativeApp()){
-  el.textContent='Bridge: Disconnected (Browser preview)\nInstall the APK built with Free HTML to APK to use native phone controls.';
+  el.textContent='Bridge: Disconnected (Browser preview)\nIn-app timers work while JAVIS is open; install APK for native notifications.';
   return;
  }
  try{
@@ -281,7 +374,7 @@ function openPhonePanel(){
 function closePhonePanel(){document.getElementById('phonePanel').classList.remove('open')}
 
 async function requestJavisPermission(name){
- if(!nativeApp()){addMsg('Open the installed JAVIS APK to request Android permissions.','ai');return false}
+ if(!nativeApp()){return false}
  try{
   if(typeof FreeApp.requestPermission!=='function'){addMsg('Permission API unavailable in this APK build.','ai');return false}
   const ok=await FreeApp.requestPermission(name);
@@ -343,9 +436,9 @@ function showNativeDeviceInfo(){
 }
 
 async function showNativeLocation(){
- if(!nativeApp()){addMsg('Location requires the installed JAVIS APK.','ai');return}
- try{const ok=await requestJavisPermission('location');if(!ok)return;const p=await FreeApp.location();addMsg('Your location coordinates: '+p.lat+', '+p.lng+'\nAccuracy: '+Math.round(p.accuracy||0)+' metres.','ai')}
- catch(e){addMsg('Could not get location: '+(e.message||e),'ai')}
+ if(!nativeApp()){addMsg('Location requires the installed JAVIS APK.','ai');return null}
+ try{const ok=await requestJavisPermission('location');if(!ok)return null;const p=await FreeApp.location();addMsg('Your location coordinates: '+p.lat+', '+p.lng+'\nAccuracy: '+Math.round(p.accuracy||0)+' metres.','ai');return p}
+ catch(e){addMsg('Could not get location: '+(e.message||e),'ai');return null}
 }
 
 function nativeSpeakTest(){
@@ -359,42 +452,27 @@ async function scheduleReminderInternal(title,triggerAtMs){
  const cleanTitle=(title||'JAVIS reminder').trim();
  const delayMs=triggerAtMs-Date.now();
  if(!Number.isFinite(delayMs)||delayMs<1000){
-  addMsg('Choose a reminder time in the future.','ai');
+  addMsg('Choose a reminder time at least 1 second in the future.','ai');
   return false;
  }
- if(!nativeApp()){
-  addMsg('Cannot schedule a background Android reminder in browser preview. Open the JAVIS APK.','ai');
-  return false;
- }
- const permOk=await requestJavisPermission('notifications');
- if(!permOk){
-  addMsg('Notification permission was not granted; reminder was not scheduled.','ai');
-  return false;
- }
- if(typeof FreeApp.scheduleNotification!=='function'){
-  addMsg('This Free HTML to APK build does not expose scheduleNotification().','ai');
-  return false;
- }
- try{
-  const nativeId=FreeApp.scheduleNotification(cleanTitle,'Your JAVIS reminder is due.',delayMs);
-  if(nativeId===null||nativeId===undefined||nativeId===false){
-   addMsg('Android did not confirm the reminder schedule.','ai');
-   return false;
+ let nativeId=null;
+ let nativeConfirmed=false;
+ if(nativeApp()&&typeof FreeApp.scheduleNotification==='function'){
+  const permOk=await requestJavisPermission('notifications');
+  if(permOk){
+   try{
+    nativeId=FreeApp.scheduleNotification(cleanTitle,'Your JAVIS reminder is due.',delayMs);
+    nativeConfirmed=!(nativeId===null||nativeId===undefined||nativeId===false);
+   }catch(e){nativeConfirmed=false}
   }
-  const list=loadReminders();
-  list.push({
-   id:String(nativeId),
-   title:cleanTitle,
-   triggerAt:triggerAtMs,
-   nativeConfirmed:true
-  });
-  saveReminders(list);
-  addMsg('Reminder scheduled for '+new Date(triggerAtMs).toLocaleString()+': "'+cleanTitle+'" (ID: '+nativeId+').','ai');
-  return true;
- }catch(e){
-  addMsg('Reminder scheduling failed: '+(e.message||e),'ai');
-  return false;
  }
+ const id=nativeConfirmed?String(nativeId):('app-'+Date.now()+'-'+Math.random().toString(36).slice(2,6));
+ const list=loadReminders();
+ list.push({id,title:cleanTitle,triggerAt:triggerAtMs,nativeConfirmed});
+ saveReminders(list);
+ armInAppTimer(id,cleanTitle,delayMs);
+ addMsg((nativeConfirmed?'Native + in-app reminder scheduled':'In-app reminder armed (stays active while JAVIS is open)')+' for '+new Date(triggerAtMs).toLocaleTimeString()+': "'+cleanTitle+'".','ai');
+ return true;
 }
 
 async function scheduleJavisReminder(){
@@ -414,6 +492,7 @@ async function scheduleJavisReminder(){
 }
 
 function cancelJavisReminder(id){
+ if(runtimeTimers.has(id)){clearTimeout(runtimeTimers.get(id));runtimeTimers.delete(id)}
  let nativeCancelled=false;
  if(nativeApp()){
   try{
@@ -423,7 +502,7 @@ function cancelJavisReminder(id){
  }
  const next=loadReminders().filter(r=>r.id!==id);
  saveReminders(next);
- addMsg(nativeCancelled?'Reminder cancelled in Android and JAVIS.':'Reminder removed from JAVIS list. (If your APK bridge lacks a native cancel method, remove any pending OS alarm manually.)','ai');
+ addMsg(nativeCancelled?'Reminder cancelled in Android and JAVIS.':'Reminder cancelled.','ai');
 }
 
 function listenForVoiceReminder(){
@@ -434,15 +513,7 @@ function listenForVoiceReminder(){
  rec.onresult=async e=>{
   const spoken=e.results[0][0].transcript||'';
   addMsg('Voice reminder: "'+spoken+'"','me');
-  const m=spoken.match(/in\s+(\d+)\s*(minute|minutes|hour|hours)/i);
-  if(m){
-   const n=Number(m[1]);
-   const ms=m[2].toLowerCase().startsWith('hour')?n*3600000:n*60000;
-   const title=spoken.replace(/remind me to\s*/i,'').replace(/\s*in\s+\d+\s*(minute|minutes|hour|hours).*/i,'').trim()||'Voice reminder';
-   await scheduleReminderInternal(title,Date.now()+ms);
-  }else{
-   addMsg('Say something like "Remind me to call Musa in 10 minutes", or set the date/time above.','ai');
-  }
+  await tryHandleCommand(spoken);
  };
  rec.onerror=e=>addMsg('Voice reminder error: '+(e.error||'unknown'),'ai');
  rec.start();
@@ -454,6 +525,180 @@ async function testJavisNotification(){
  catch(e){addMsg('Notification error: '+(e.message||e),'ai')}
 }
 window.addEventListener('freeappready',nativeReady,{once:true});
+
+// --- SUPER JAVIS 2.0 STATE & HELPERS ---
+function openSuperPanel(){renderSuperPanel();document.getElementById('superPanel').classList.add('open')}
+function closeSuperPanel(){document.getElementById('superPanel').classList.remove('open')}
+function getJsonStore(key,fallback){try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}}
+function setJsonStore(key,val){localStorage.setItem(key,JSON.stringify(val))}
+
+function saveQuickContact(){
+ const name=(document.getElementById('contactName').value||'').trim().toLowerCase();
+ const phone=(document.getElementById('contactPhone').value||'').trim();
+ if(!name||!phone){addMsg('Enter both contact name and phone number.','ai');return}
+ const contacts=getJsonStore('javisContacts',{});
+ contacts[name]=phone;
+ setJsonStore('javisContacts',contacts);
+ addMsg('Saved contact "'+name+'" -> '+phone+'.','ai');
+}
+function dialPhoneNumber(phone,label){
+ if(!phone){addMsg('No phone number saved for '+(label||'that contact')+'.','ai');return}
+ addMsg('Opening dialer for '+(label||phone)+'...','ai');
+ window.location.href='tel:'+encodeURIComponent(phone);
+}
+function triggerEmergencyCall(){
+ const contacts=getJsonStore('javisContacts',{});
+ const target=contacts.emergency||contacts.mom||Object.values(contacts)[0]||'';
+ if(!target){addMsg('Save an emergency or "mom" contact in Super 2.0 first.','ai');return}
+ dialPhoneNumber(target,'Emergency');
+}
+async function sendEmergencySms(){
+ const contacts=getJsonStore('javisContacts',{});
+ const target=contacts.emergency||contacts.mom||Object.values(contacts)[0]||'';
+ let locText='location unavailable';
+ const loc=await showNativeLocation();
+ if(loc&&loc.lat!==undefined)locText=loc.lat+','+loc.lng;
+ const body=encodeURIComponent('SOS from JAVIS. Location: '+locText);
+ if(!target){addMsg('SOS draft ready ('+locText+'). Add a contact in Super 2.0 to prefill recipient.','ai');return}
+ window.location.href='sms:'+encodeURIComponent(target)+'?body='+body;
+}
+function saveVoiceNote(){
+ const txt=(document.getElementById('noteInput').value||'').trim();
+ if(!txt){addMsg('Type or dictate a note first.','ai');return}
+ const notes=getJsonStore('javisNotes',[]);
+ notes.unshift({text:txt,at:new Date().toLocaleString()});
+ setJsonStore('javisNotes',notes.slice(0,50));
+ document.getElementById('noteInput').value='';
+ renderSuperPanel();
+ addMsg('Voice note saved.','ai');
+}
+function dictateVoiceNote(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){addMsg('Speech recognition unavailable here.','ai');return}
+ const rec=new SR();
+ rec.lang='en-US';
+ rec.onresult=e=>{
+  document.getElementById('noteInput').value=e.results[0][0].transcript||'';
+  saveVoiceNote();
+ };
+ rec.start();
+}
+function addSchoolEvent(){
+ const title=(document.getElementById('schoolEventInput').value||'').trim();
+ if(!title){addMsg('Enter an event title first.','ai');return}
+ const events=getJsonStore('javisEvents',[]);
+ events.push({title,at:new Date().toLocaleString()});
+ setJsonStore('javisEvents',events);
+ document.getElementById('schoolEventInput').value='';
+ addMsg('Saved event: '+title+'.','ai');
+}
+function toggleSuperFlag(key,label){
+ const next=localStorage.getItem(key)==='1'?'0':'1';
+ localStorage.setItem(key,next);
+ renderSuperPanel();
+ addMsg(label+' is now '+(next==='1'?'ON':'OFF')+'.','ai');
+}
+function explainHomeworkPrompt(){
+ const file=document.getElementById('homeworkInput').files[0];
+ const name=file?file.name:'no photo selected';
+ closeSuperPanel();
+ input.value='Explain this homework question step by step (attachment: '+name+').';
+ send();
+}
+function runMorningBriefing(){
+ const events=getJsonStore('javisEvents',[]);
+ const notes=getJsonStore('javisNotes',[]);
+ const rems=loadReminders();
+ const msg='☀️ Morning Briefing ('+new Date().toLocaleDateString()+'):\n• Events: '+(events.length?events.map(e=>e.title).join(', '):'None')+'\n• Reminders: '+rems.length+'\n• Notes: '+(notes.length?notes[0].text:'None');
+ closeSuperPanel();
+ addMsg(msg,'ai');
+ if(voiceOn)speakText('Morning briefing: you have '+events.length+' events and '+rems.length+' reminders.',null);
+}
+function sendSafeHome(){
+ const contacts=getJsonStore('javisContacts',{});
+ const target=contacts.mom||contacts.emergency||Object.values(contacts)[0]||'';
+ const msg=encodeURIComponent('Safe Home — JAVIS check-in.');
+ if(!target){addMsg('Save a family/mom contact in Super 2.0 first.','ai');return}
+ window.location.href='sms:'+encodeURIComponent(target)+'?body='+msg;
+}
+function exportMemoryBackup(){
+ const payload={
+  reminders:loadReminders(),
+  contacts:getJsonStore('javisContacts',{}),
+  notes:getJsonStore('javisNotes',[]),
+  events:getJsonStore('javisEvents',[]),
+  notifApps:getJsonStore('javisNotifApps',{whatsapp:true,messenger:false,telegram:false,sms:true})
+ };
+ document.getElementById('backupArea').value=JSON.stringify(payload,null,2);
+ addMsg('Memory backup generated in Super 2.0.','ai');
+}
+function importMemoryBackup(){
+ try{
+  const raw=document.getElementById('backupArea').value.trim();
+  const parsed=JSON.parse(raw);
+  if(Array.isArray(parsed.reminders))saveReminders(parsed.reminders);
+  if(parsed.contacts)setJsonStore('javisContacts',parsed.contacts);
+  if(Array.isArray(parsed.notes))setJsonStore('javisNotes',parsed.notes);
+  if(Array.isArray(parsed.events))setJsonStore('javisEvents',parsed.events);
+  if(parsed.notifApps)setJsonStore('javisNotifApps',parsed.notifApps);
+  renderSuperPanel();
+  addMsg('Memory backup restored.','ai');
+ }catch(e){addMsg('Backup restore failed: '+e.message,'ai')}
+}
+function renderSuperPanel(){
+ const notes=getJsonStore('javisNotes',[]);
+ document.getElementById('notesList').textContent=notes.length?notes.slice(0,5).map(n=>'• '+n.text+' ('+n.at+')').join('\n'):'No saved notes.';
+ const apps=getJsonStore('javisNotifApps',{whatsapp:true,messenger:false,telegram:false,sms:true});
+ const box=document.getElementById('notifAppsBox');
+ box.innerHTML='';
+ ['whatsapp','messenger','telegram','sms'].forEach(app=>{
+  const row=document.createElement('label');
+  row.className='appToggle';
+  row.innerHTML='<span>'+app.toUpperCase()+'</span><input type="checkbox" '+(apps[app]?'checked':'')+'>';
+  row.querySelector('input').onchange=e=>{
+   apps[app]=e.target.checked;
+   setJsonStore('javisNotifApps',apps);
+  };
+  box.appendChild(row);
+ });
+ ['schoolMode','focusMode','guardMode'].forEach(k=>{
+  const btn=document.getElementById(k+'Btn');
+  if(btn)btn.classList.toggle('on',localStorage.getItem(k)==='1');
+ });
+}
+document.getElementById('superPanel').addEventListener('click',e=>{if(e.target.id==='superPanel')closeSuperPanel()});
+
+async function tryHandleCommand(text){
+ const t=text.trim();
+ const low=t.toLowerCase();
+ // Real reminder command router (prevents fake LLM reminder promises)
+ const remMatch=low.match(/remind(?: me)?(?: to)? (.+?) in (\d+)\s*(second|seconds|sec|minute|minutes|min|hour|hours)/i);
+ if(remMatch){
+  const title=remMatch[1].trim()||'JAVIS reminder';
+  const n=Number(remMatch[2]);
+  const unit=remMatch[3].toLowerCase();
+  const ms=unit.startsWith('hour')?n*3600000:(unit.startsWith('min')?n*60000:n*1000);
+  await scheduleReminderInternal(title,Date.now()+ms);
+  return true;
+ }
+ // Call contact command
+ const callMatch=low.match(/^(?:please\s+)?(?:you\s+)?call\s+(.+)$/i);
+ if(callMatch){
+  const who=callMatch[1].trim().toLowerCase();
+  const contacts=getJsonStore('javisContacts',{});
+  if(contacts[who]){dialPhoneNumber(contacts[who],who);return true}
+  addMsg('I cannot place background calls automatically, and "'+who+'" is not saved in Super 2.0 Contacts yet.','ai');
+  return true;
+ }
+ // Guard Mode basic link check
+ if(localStorage.getItem('guardMode')==='1'&&/https?:\/\//i.test(low)){
+  if(/(porn|xxx|nsfw|adult)/i.test(low)){
+   addMsg('Guard Mode blocked that link.','ai');
+   return true;
+  }
+ }
+ return false;
+}
 
 const groqKey=()=>localStorage.getItem('groqKey')||'';
 const eistKey=()=>localStorage.getItem('eistKey')||'';
@@ -570,15 +815,19 @@ function localReply(text){
  if(t.includes('bye')){
   return annoying()?'Finally, '+insultWord()+'. Catch you later.':'Goodbye! Let me know if you need anything else.';
  }
+ const notes=getJsonStore('javisNotes',[]);
+ const match=notes.find(n=>t.includes('note')&&n.text);
+ if(match)return 'Saved note: '+match.text;
  return null;
 }
 function systemPrompt(){
  const timeStr=new Date().toLocaleString();
+ const base='Never pretend you set a reminder, alarm, or phone call yourself—those are handled by JAVIS tools. ';
  if(!annoying()){
-  return 'You are JAVIS, a friendly, intelligent, and helpful AI assistant. Speak naturally and clearly without insults or sarcasm. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Keep replies concise and accurate.';
+  return base+'You are JAVIS, a friendly, intelligent, and helpful AI assistant. Speak naturally and clearly without insults or sarcasm. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Keep replies concise and accurate.';
  }
  const insults=insultList().join(', ');
- return 'You are JAVIS, a witty, sarcastic, playfully annoying AI assistant. Answer the user accurately and helpfully, while varying your tone and jokes so you never repeat the same gag twice. You may use at most ONE of these custom names per reply: '+insults+'. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Maximum 35 words.';
+ return base+'You are JAVIS, a witty, sarcastic, playfully annoying AI assistant. Answer the user accurately and helpfully, while varying your tone and jokes so you never repeat the same gag twice. You may use at most ONE of these custom names per reply: '+insults+'. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Maximum 35 words.';
 }
 async function fetchHumanBlob(text){
  let errors=[];
@@ -705,6 +954,7 @@ async function send(){
  if(!text||busy)return;
  input.value='';busy=true;
  addMsg(text,'me');
+ if(await tryHandleCommand(text)){busy=false;return}
  const wait=addMsg('Thinking...','ai');
  try{await askAIStream(text,wait)}
  catch(e){
