@@ -63,13 +63,13 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 #videoControls .bigTalk{background:linear-gradient(135deg,#7c3aed,#db2777);border:0}
 #settings{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 #settings.open{display:flex}
-.card{width:100%;max-width:420px;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.card{width:100%;max-width:430px;max-height:90dvh;overflow-y:auto;background:#14142b;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .card h2{margin:0 0 6px}
 .card p{color:#a5b4fc;font-size:14px}
-.card input[type=text],.card select{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:#1d1d3b;color:#fff;font-size:16px;outline:none;margin:6px 0}
-.card button{width:100%;padding:15px;margin-top:8px}
+.card input[type=text],.card input[type=password],.card select{width:100%;padding:13px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:#1d1d3b;color:#fff;font-size:15px;outline:none;margin:6px 0}
+.card button{width:100%;padding:14px;margin-top:8px}
 .saveBtn{background:linear-gradient(135deg,#7c3aed,#db2777)!important;border:0!important}
-.toggleRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:15px;margin:10px 0;font-weight:800}
+.toggleRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin:10px 0;font-weight:800}
 .toggleRow input{width:24px;height:24px;accent-color:#db2777}
 .fieldLabel{display:block;font-size:12px;color:#c4b5fd;font-weight:700;margin-top:8px}
 
@@ -94,7 +94,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <body>
 <header>
 <div class="logo">JA<span>VIS</span></div>
-<div class="status"><span class="dot"></span>Online · v2.5</div>
+<div class="status" id="headerStatus"><span class="dot"></span>Online · Groq 20b</div>
 </header>
 <div id="modeBar">
 <button id="normalModeBtn" class="modeBtn normalMode" onclick="setAssistantMode('normal')">✨ Normal Mode</button>
@@ -124,6 +124,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <button onclick="openSuperPanel()">🚀 Super 2.0</button>
 <button onclick="openSettings()">⚙️ Settings</button>
 <button onclick="saveKey('groqKey','Groq key')">🔑 Groq Key</button>
+<button onclick="saveKey('geminiKey','Gemini key')">🔑 Gemini Key</button>
 <button onclick="saveKey('eistKey','Éist key')">🔑 Éist Key</button>
 <button onclick="saveKey('fishKey','Fish key')">🔑 Fish Key</button>
 </div>
@@ -131,7 +132,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <div id="permPanel">
  <div class="phoneCard">
   <h2>🔐 JAVIS Native Permissions</h2>
-  <p>Request and test each APK permission from your builder. Lock-screen wake word still requires a native Android foreground service inside the APK wrapper.</p>
+  <p>Request and test each APK permission from your builder. Lock-screen wake word runs via the Kotlin foreground service.</p>
   <div id="permLog" class="superBox">Ready to test native permissions.</div>
   <div class="phoneGrid">
    <button onclick="runPermAction('internet')">🌐 Internet check</button>
@@ -149,6 +150,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
    <button onclick="runPermAction('audio')">🎵 Audio Files</button>
    <button onclick="runPermAction('phone_state')">📞 Phone State</button>
   </div>
+  <button class="phoneWide on" onclick="requestNativeNotificationAccess()">🔔 Open Notification Access</button>
   <button class="phoneWide on" onclick="toggleWakeWatch()">👂 Toggle "Hey JAVIS" Foreground Listener</button>
   <button class="phoneWide" onclick="closePermPanel()">Close</button>
  </div>
@@ -157,7 +159,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <div id="phonePanel">
  <div class="phoneCard">
   <h2>📱 JAVIS Phone Controls</h2>
-  <p>Native Android tools for Free HTML to APK. In-app timers fire reliably while JAVIS is open; background notifications depend on your APK bridge and One UI battery settings.</p>
+  <p>Native Android bridge tools for JAVIS APK. In-app timers also arm while JAVIS is open.</p>
   <div id="nativeStatus">Checking Android bridge…</div>
   <div class="phoneGrid">
    <button onclick="requestJavisPermission('microphone')">🎤 Microphone permission</button>
@@ -183,7 +185,7 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <div id="superPanel">
  <div class="phoneCard">
   <h2>🚀 SUPER JAVIS 2.0</h2>
-  <p class="smallNote">Note: Lock-screen wake word, reading third-party app notifications (WhatsApp/Messenger/Facebook/SMS), and OS-level app blocking require native Android wrapper APIs beyond a single HTML file.</p>
+  <p class="smallNote">When running inside the JAVIS Android APK, WhatsApp/Messenger/Telegram/SMS notifications arrive automatically via Android.replyToLast().</p>
 
   <h3>📞 Contacts & Emergency</h3>
   <input id="contactName" type="text" placeholder="Contact name (e.g., Mom)">
@@ -242,6 +244,16 @@ body.video #videoControls{display:flex;gap:12px;position:fixed;left:0;right:0;bo
 <input type="text" id="insultInput1" placeholder="Insult 1: stupid">
 <input type="text" id="insultInput2" placeholder="Insult 2: NPC">
 <input type="text" id="insultInput3" placeholder="Insult 3: potato">
+<label class="fieldLabel" for="brainModeSelect">Brain Switch</label>
+<select id="brainModeSelect">
+  <option value="auto">Auto (Groq 300/day rotation → Gemini)</option>
+  <option value="groq">Groq only (rotation)</option>
+  <option value="gemini">Gemini only</option>
+</select>
+<label class="fieldLabel" for="geminiKeyInput">Gemini API Key</label>
+<input type="password" id="geminiKeyInput" placeholder="AIza...">
+<label class="fieldLabel" for="geminiModelInput">Gemini Model</label>
+<input type="text" id="geminiModelInput" placeholder="gemini-2.5-flash-lite">
 <label class="fieldLabel" for="fishVoiceIdInput">Fish Cloned Voice ID (reference_id)</label>
 <input type="text" id="fishVoiceIdInput" placeholder="Fish reference_id (e.g., 7f92f8a3...)">
 <label class="fieldLabel" for="eistModelSelect">Éist Voice Model (saved in settings; unused in main voice path)</label>
@@ -272,11 +284,17 @@ window.onerror = function(msg, src, line) {
   document.body.appendChild(d);
 };
 
-const APP_VERSION='2.5';
+const APP_VERSION='2.6';
 const WORKER='https://spring-truth-1f82.jacobyagi10.workers.dev';
 const FISH_MODEL_HEADER='s2.1-pro-free';
+const GROQ_ROTATION=[
+ {id:'openai/gpt-oss-20b',label:'Groq 20b',limit:100},
+ {id:'openai/gpt-oss-120b',label:'Groq 120b',limit:100},
+ {id:'qwen/qwen3.8-27b',label:'Qwen 27b',limit:100}
+];
 const CHAT_STORAGE_KEY='javisChatHistory_v23';
 const PROFILE_STORAGE_KEY='javisUserProfile_v23';
+const GROQ_USAGE_KEY='javisGroqUsage_v1';
 const synth=window.speechSynthesis||null;
 let voiceOn=localStorage.getItem('voiceOn')!=='0';
 let instantVoice=localStorage.getItem('instantVoice')==='1';
@@ -286,9 +304,49 @@ let screenRec=null,screenChunks=[],recCanvas=null,recCtx=null,recDraw=null,micSt
 let cloneRec=null,cloneChunks=[],cloneTimer=null,audioCtx=null,audioDest=null;
 let currentAudio=null,voiceGen=0,voiceQueue=[],voiceRunning=false,fishCreditsExhausted=false,lastVoiceErrorToast=0;
 let wakeWatchOn=false,wakeRec=null,wakeLock=null;
+let activeBrainBadge='Groq 20b';
 const runtimeTimers=new Map();
 const chat=document.getElementById('chat'),orb=document.getElementById('orb'),input=document.getElementById('input'),caption=document.getElementById('caption');
 const voiceBtn=document.getElementById('voiceBtn'),instantBtn=document.getElementById('instantBtn'),myVoiceBtn=document.getElementById('myVoiceBtn'),cloneBtn=document.getElementById('cloneBtn'),wakeBtn=document.getElementById('wakeBtn');
+
+function todayKey(){
+ const d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function getGroqUsage(){
+ const day=todayKey();
+ const raw=getJsonStore(GROQ_USAGE_KEY,null);
+ if(!raw||raw.day!==day){
+  const fresh={day,counts:{},exhausted:{}};
+  setJsonStore(GROQ_USAGE_KEY,fresh);
+  return fresh;
+ }
+ raw.counts=raw.counts||{};
+ raw.exhausted=raw.exhausted||{};
+ return raw;
+}
+function markGroqModelExhausted(modelId){
+ const u=getGroqUsage();
+ u.exhausted[modelId]=true;
+ setJsonStore(GROQ_USAGE_KEY,u);
+}
+function incrementGroqModelCount(modelId){
+ const u=getGroqUsage();
+ u.counts[modelId]=(u.counts[modelId]||0)+1;
+ if(u.counts[modelId]>=100)u.exhausted[modelId]=true;
+ setJsonStore(GROQ_USAGE_KEY,u);
+}
+function getBrainMode(){
+ const m=(localStorage.getItem('brainMode')||'auto').toLowerCase();
+ return (m==='groq'||m==='gemini'||m==='auto')?m:'auto';
+}
+function getGeminiKey(){return (localStorage.getItem('geminiKey')||'').trim()}
+function getGeminiModel(){return (localStorage.getItem('geminiModel')||'gemini-2.5-flash-lite').trim()||'gemini-2.5-flash-lite'}
+function setHeaderBadge(label){
+ activeBrainBadge=label;
+ const el=document.getElementById('headerStatus');
+ if(el)el.innerHTML='<span class="dot"></span>Online · '+label;
+}
 
 function annoying(){return localStorage.getItem('annoyingMode')==='1'}
 function setAssistantMode(mode){
@@ -315,13 +373,13 @@ function getJsonStore(key,fallback){try{return JSON.parse(localStorage.getItem(k
 function setJsonStore(key,val){localStorage.setItem(key,JSON.stringify(val))}
 
 function saveChatHistory(){
- try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(history.slice(-50)))}catch(e){}
+ try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(history.slice(-20)))}catch(e){}
 }
 function restoreChatHistory(){
  try{
   const saved=JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY)||'[]');
   if(!Array.isArray(saved)||!saved.length)return;
-  history=saved.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string');
+  history=saved.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-20);
   history.forEach(m=>addMsg(m.content,m.role==='user'?'me':'ai'));
  }catch(e){}
 }
@@ -352,13 +410,16 @@ function buildMemorySummary(){
  return parts.join(' | ');
 }
 
-// Native Android bridge helpers (supports FreeApp and common WebView wrapper aliases safely)
+// Native Android bridge helpers (Android bridge primary, FreeApp/NativeBridge fallback)
 let nativeTorchOn=false;
 function getBridge(){
- if(window.FreeApp&&typeof window.FreeApp==='object')return window.FreeApp;
  if(window.Android&&typeof window.Android==='object')return window.Android;
+ if(window.FreeApp&&typeof window.FreeApp==='object')return window.FreeApp;
  if(window.NativeBridge&&typeof window.NativeBridge==='object')return window.NativeBridge;
  return null;
+}
+function hasAndroidReplyBridge(){
+ return !!(window.Android&&typeof window.Android.replyToLast==='function');
 }
 function nativeApp(){return !!getBridge()}
 function bridgeCall(methods,args=[]){
@@ -378,6 +439,31 @@ async function bridgeAsync(methods,args=[]){
  try{return {ok:true,value:await res.value}}
  catch(e){return {ok:false,error:e.message||String(e)}}
 }
+function requestNativeNotificationAccess(){
+ const res=bridgeCall(['requestNotificationAccess','openNotificationSettings']);
+ if(!res.ok){addMsg('Notification Access bridge is available inside the JAVIS APK.','ai');return}
+ addMsg('Opening Android Notification Access settings.','ai');
+}
+
+// Android -> Web callbacks
+window.onPhoneNotification=function(app,sender,text){
+ const cleanApp=String(app||'Phone');
+ const cleanSender=String(sender||'Unknown');
+ const cleanText=String(text||'').trim();
+ if(!cleanText)return;
+ const line='📩 '+cleanApp+' · '+cleanSender+': '+cleanText;
+ addMsg(line,'ai');
+ history.push({role:'assistant',content:line});
+ saveChatHistory();
+ const promptReply='New message from '+cleanSender+' on '+cleanApp+': '+cleanText+'. Say reply followed by your message to answer.';
+ enqueueVoiceText(promptReply,null,{resetQueue:false});
+};
+window.onVoiceCommand=function(text){
+ const t=String(text||'').trim();
+ if(!t||busy)return;
+ input.value=t;
+ send();
+};
 
 function openPermPanel(){document.getElementById('permPanel').classList.add('open')}
 function closePermPanel(){document.getElementById('permPanel').classList.remove('open')}
@@ -475,7 +561,14 @@ async function toggleWakeWatch(){
   if(wakeLock){try{await wakeLock.release()}catch(e){}wakeLock=null}
   bridgeCall(['stopWakeService','setForegroundListening'],[false]);
   wakeBtn.classList.remove('on');
-  addMsg('Foreground "Hey JAVIS" listener stopped. (Lock-screen wake still needs a native Android service.)','ai');
+  addMsg('Foreground "Hey JAVIS" listener stopped.','ai');
+  return;
+ }
+ const svcRes=bridgeCall(['startWakeService','setForegroundListening'],[true]);
+ if(svcRes.ok){
+  wakeWatchOn=true;
+  wakeBtn.classList.add('on');
+  addMsg('Native "Hey JAVIS" foreground service active (works in background & locked screen).','ai');
   return;
  }
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -483,8 +576,7 @@ async function toggleWakeWatch(){
  if(nativeApp()){const allowed=await requestJavisPermission('microphone');if(!allowed)return}
  wakeWatchOn=true;
  wakeBtn.classList.add('on');
- const svcRes=bridgeCall(['startWakeService','setForegroundListening'],[true]);
- addMsg('Listening for "Hey JAVIS" while screen is on'+(svcRes.ok?' (native service hook called)':'')+'. Note: Android WebView stops mic listening when locked unless your APK wrapper runs a native foreground service.','ai');
+ addMsg('Listening for "Hey JAVIS" while screen is on.','ai');
  const startLoop=()=>{
   if(!wakeWatchOn)return;
   const rec=new SR();
@@ -559,7 +651,7 @@ function armInAppTimer(id,title,delayMs){
   addMsg(text,'ai');
   playReminderChime();
   bridgeCall(['notify','showNotification'],['JAVIS Reminder',title]);
-  if(voiceOn)enqueueVoiceText('Reminder: '+title,null,{priority:true});
+  if(voiceOn)enqueueVoiceText('Reminder: '+title,null,{resetQueue:false});
   const next=loadReminders().filter(r=>r.id!==id);
   saveReminders(next);
  },Math.min(delayMs,2147483647));
@@ -709,9 +801,9 @@ async function showNativeLocation(){
 
 function nativeSpeakTest(){
  const words='Hello. JAVIS Android voice is working.';
- const res=bridgeCall(['speak','tts'],[words,'en-US']);
+ const res=bridgeCall(['speakNative','speak','tts'],[words]);
  if(res.ok)return;
- if(synth){speakFallbackSynth(words,null);return}
+ if(synth){speakFallbackSynth(words,null,voiceGen);return}
  addMsg('Native speech is not available in this preview.','ai');
 }
 
@@ -743,6 +835,7 @@ async function scheduleReminderInternal(title,triggerAtMs){
  addMsg(reply,'ai');
  history.push({role:'assistant',content:reply});
  saveChatHistory();
+ enqueueVoiceText(reply,null,{resetQueue:false});
  return true;
 }
 
@@ -881,7 +974,7 @@ function runMorningBriefing(){
  const msg='☀️ Morning Briefing ('+new Date().toLocaleDateString()+'):\n• Events: '+(events.length?events.map(e=>e.title).join(', '):'None')+'\n• Reminders: '+rems.length+'\n• Notes: '+(notes.length?notes[0].text:'None');
  closeSuperPanel();
  addMsg(msg,'ai');
- if(voiceOn)enqueueVoiceText('Morning briefing: you have '+events.length+' events and '+rems.length+' reminders.',null);
+ if(voiceOn)enqueueVoiceText('Morning briefing: you have '+events.length+' events and '+rems.length+' reminders.',null,{resetQueue:true});
 }
 function sendSafeHome(){
  const contacts=getJsonStore('javisContacts',{});
@@ -897,7 +990,7 @@ function exportMemoryBackup(){
   notes:getJsonStore('javisNotes',[]),
   events:getJsonStore('javisEvents',[]),
   notifApps:getJsonStore('javisNotifApps',{whatsapp:true,messenger:false,telegram:false,sms:true}),
-  chatHistory:history.slice(-50),
+  chatHistory:history.slice(-20),
   profile:getJsonStore(PROFILE_STORAGE_KEY,{})
  };
  document.getElementById('backupArea').value=JSON.stringify(payload,null,2);
@@ -914,7 +1007,7 @@ function importMemoryBackup(){
   if(parsed.notifApps)setJsonStore('javisNotifApps',parsed.notifApps);
   if(parsed.profile)setJsonStore(PROFILE_STORAGE_KEY,parsed.profile);
   if(Array.isArray(parsed.chatHistory)){
-   history=parsed.chatHistory.slice(-50);
+   history=parsed.chatHistory.slice(-20);
    saveChatHistory();
   }
   renderSuperPanel();
@@ -974,6 +1067,20 @@ async function tryHandleCommand(text){
  const low=t.toLowerCase();
  updateUserProfileFromText(t);
 
+ const replyMatch=t.match(/^reply\s+(.+)$/i);
+ if(replyMatch){
+  const outText=replyMatch[1].trim();
+  if(hasAndroidReplyBridge()){
+   const ok=window.Android.replyToLast(outText);
+   const msg=ok?('Replied: "'+outText+'"'):'Could not send reply to last notification.';
+   addMsg(msg,'ai');
+   history.push({role:'assistant',content:msg});
+   saveChatHistory();
+   enqueueVoiceText(msg,null,{resetQueue:true});
+   return true;
+  }
+ }
+
  if(/\b(what is my name|do you know my name)\b/i.test(low)){
   const prof=getJsonStore(PROFILE_STORAGE_KEY,{});
   const reply=prof.name?('Your name is '+prof.name+'.'):'I do not have your name saved yet. Tell me "My name is ...".';
@@ -992,6 +1099,17 @@ async function tryHandleCommand(text){
  }
 
  if(/\b(whatsapp|messenger|facebook|sms|messages?)\b/i.test(low)&&/\b(check|read|new)\b/i.test(low)){
+  if(window.Android){
+   const pendingRes=bridgeCall(['getPendingNotifications']);
+   const pendingText=pendingRes.ok?String(pendingRes.value||''):'';
+   const msg=pendingText&&pendingText!=='[]'
+    ?('Pending messages: '+pendingText)
+    :'Android notification listener is active. New WhatsApp, Messenger, Telegram, and SMS alerts will appear here automatically.';
+   addMsg(msg,'ai');
+   history.push({role:'assistant',content:msg});
+   saveChatHistory();
+   return true;
+  }
   const apps=getJsonStore('javisNotifApps',{whatsapp:true,messenger:false,telegram:false,sms:true});
   const enabled=Object.keys(apps).filter(k=>apps[k]).map(k=>k.toUpperCase()).join(', ')||'none';
   const msg='WebView cannot read live WhatsApp, Messenger, Facebook, or SMS inboxes (enabled toggles: '+enabled+'). Paste a message here and I can draft a reply.';
@@ -1001,7 +1119,7 @@ async function tryHandleCommand(text){
   return true;
  }
 
- if(/\bremind\b/i.test(low)){
+ if(/\b(remind|reminder)\b/i.test(low)){
   const targetMs=parseReminderTimeMs(low);
   if(targetMs){
    const title=t
@@ -1074,6 +1192,9 @@ function openSettings(){
  document.getElementById('insultInput1').value=localStorage.getItem('insultWord1')||localStorage.getItem('insultWord')||'stupid';
  document.getElementById('insultInput2').value=localStorage.getItem('insultWord2')||'';
  document.getElementById('insultInput3').value=localStorage.getItem('insultWord3')||'';
+ document.getElementById('brainModeSelect').value=getBrainMode();
+ document.getElementById('geminiKeyInput').value=getGeminiKey();
+ document.getElementById('geminiModelInput').value=getGeminiModel();
  document.getElementById('fishVoiceIdInput').value=localStorage.getItem('fishVoiceId')||'';
  document.getElementById('eistModelSelect').value=getEistModel();
  document.getElementById('annoyingInput').checked=annoying();
@@ -1084,6 +1205,9 @@ function saveSettings(){
  localStorage.setItem('insultWord1',document.getElementById('insultInput1').value.trim()||'stupid');
  localStorage.setItem('insultWord2',document.getElementById('insultInput2').value.trim());
  localStorage.setItem('insultWord3',document.getElementById('insultInput3').value.trim());
+ localStorage.setItem('brainMode',document.getElementById('brainModeSelect').value);
+ localStorage.setItem('geminiKey',document.getElementById('geminiKeyInput').value.trim());
+ localStorage.setItem('geminiModel',document.getElementById('geminiModelInput').value.trim()||'gemini-2.5-flash-lite');
  const fishVoiceId=document.getElementById('fishVoiceIdInput').value.trim();
  if(fishVoiceId)localStorage.setItem('fishVoiceId',fishVoiceId);
  else localStorage.removeItem('fishVoiceId');
@@ -1094,7 +1218,8 @@ function saveSettings(){
  fishCreditsExhausted=false;
  syncModeUI();
  closeSettings();
- addMsg('Saved. Mode: '+(isAnnoying?'Annoying':'Normal')+'. Fish Voice ID: '+(fishVoiceId||'none')+'. Éist model: '+selectedModel+'.','ai');
+ setHeaderBadge(getBrainMode()==='gemini'?'Gemini':'Groq 20b');
+ addMsg('Saved. Mode: '+(isAnnoying?'Annoying':'Normal')+'. Brain: '+getBrainMode().toUpperCase()+'. Fish Voice ID: '+(fishVoiceId||'none')+'.','ai');
 }
 function addMsg(text,who){
  const d=document.createElement('div');
@@ -1181,7 +1306,7 @@ function systemPrompt(){
   return base+'You are JAVIS, a friendly, intelligent, and helpful AI assistant. Speak naturally and clearly without insults or sarcasm. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Keep replies concise and accurate.';
  }
  const insults=insultList().join(', ');
- return base+'You are JAVIS, a witty, sarcastic, playfully annoying AI assistant. Answer the user accurately and helpfully, while varying your tone and jokes so you never repeat the same gag twice. You may use at most ONE of these custom names per reply: '+insults+'. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Maximum 35 words.';
+ return base+'You are JAVIS, a savage, funny, sarcastic, playfully annoying AI assistant. Never sound like customer-care support. Answer accurately in short punchy lines, using at most ONE of these names per reply: '+insults+'. Never repeat your name unless asked. If asked your name, reply only JAVIS. Time: '+timeStr+'. Maximum 30 words.';
 }
 
 const sleepMs=(ms)=>new Promise(r=>setTimeout(r,ms));
@@ -1283,8 +1408,7 @@ function speakFallbackSynth(text,msg,gen){
  return new Promise(resolve=>{
   if(gen!==voiceGen||!voiceOn){resolve();return}
   if(!synth||!window.SpeechSynthesisUtterance){
-   const bRes=bridgeCall(['speak','tts'],[text,'en-US']);
-   if(!bRes.ok)notifyVoiceFallbackQuietly('No speechSynthesis or native TTS');
+   bridgeCall(['speakNative','speak','tts'],[text]);
    resolve();
    return;
   }
@@ -1319,23 +1443,26 @@ function speakText(text,msg){
  enqueueVoiceText(text,msg,{resetQueue:false});
 }
 
-async function askAIStream(text,msg){
- cancelVoiceQueue();
- const local=applyInsult(localReply(text));
- if(local){
-  setMsg(msg,local);
-  enqueueVoiceText(local,msg,{resetQueue:true});
-  history.push({role:'user',content:text},{role:'assistant',content:local});
-  saveChatHistory();
-  return local;
- }
- if(!groqKey()){setMsg(msg,'No Groq key saved.');enqueueVoiceText('No Groq key saved.',msg,{resetQueue:true});return ''}
+async function callGroqSingleModel(modelObj,recentHist,text,msg){
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+groqKey()},
-  body:JSON.stringify({model:'openai/gpt-oss-20b',stream:true,messages:[{role:'system',content:systemPrompt()},...history.slice(-8),{role:'user',content:text}],temperature:.8,max_tokens:260,reasoning_effort:'low'})
+  body:JSON.stringify({
+   model:modelObj.id,
+   stream:true,
+   messages:[{role:'system',content:systemPrompt()},...recentHist,{role:'user',content:text}],
+   temperature:.8,
+   max_tokens:260,
+   reasoning_effort:'low'
+  })
  });
- if(!r.ok)throw new Error('Groq '+r.status+' '+await r.text());
+ if(!r.ok){
+  const err=new Error('Groq '+r.status);
+  err.status=r.status;
+  throw err;
+ }
+ incrementGroqModelCount(modelObj.id);
+ setHeaderBadge(modelObj.label);
  const reader=r.body.getReader(),decoder=new TextDecoder();
  let full='',buffer='',pending='',startedVoice=false;
  while(true){
@@ -1361,11 +1488,90 @@ async function askAIStream(text,msg){
   }
  }
  if(pending.trim())enqueueVoiceText(pending,msg,{resetQueue:!startedVoice});
- full=full.trim()||('I checked your memory: '+buildMemorySummary());
- setMsg(msg,full);
- history.push({role:'user',content:text},{role:'assistant',content:full});
+ return full.trim();
+}
+
+async function callGeminiBrain(recentHist,text,msg){
+ const key=getGeminiKey();
+ if(!key)throw new Error('Gemini key missing');
+ const model=getGeminiModel();
+ const contents=[];
+ recentHist.forEach(m=>{
+  contents.push({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]});
+ });
+ contents.push({role:'user',parts:[{text}]});
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+ const r=await fetch(url,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+   systemInstruction:{parts:[{text:systemPrompt()}]},
+   contents,
+   generationConfig:{temperature:0.8,maxOutputTokens:260}
+  })
+ });
+ if(!r.ok)throw new Error('Gemini '+r.status);
+ const j=await r.json();
+ const out=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+ if(!out)throw new Error('Empty Gemini response');
+ setHeaderBadge('Brain: Gemini');
+ setMsg(msg,out);
+ enqueueVoiceText(out,msg,{resetQueue:true});
+ return out;
+}
+
+async function askAIStream(text,msg){
+ cancelVoiceQueue();
+ const local=applyInsult(localReply(text));
+ if(local){
+  setMsg(msg,local);
+  enqueueVoiceText(local,msg,{resetQueue:true});
+  history.push({role:'user',content:text},{role:'assistant',content:local});
+  history=history.slice(-20);
+  saveChatHistory();
+  return local;
+ }
+ const recentHist=history.slice(-20);
+ const mode=getBrainMode();
+ let replyText='';
+
+ if(mode==='gemini'){
+  replyText=await callGeminiBrain(recentHist,text,msg);
+ }else{
+  const usage=getGroqUsage();
+  let groqOk=false;
+  if(groqKey()){
+   for(let i=0;i<GROQ_ROTATION.length;i++){
+    const mObj=GROQ_ROTATION[i];
+    if(usage.exhausted[mObj.id])continue;
+    try{
+     replyText=await callGroqSingleModel(mObj,recentHist,text,msg);
+     groqOk=true;
+     break;
+    }catch(e){
+     if(e.status===429){
+      markGroqModelExhausted(mObj.id);
+      continue;
+     }
+     if(mode==='groq')throw e;
+     break;
+    }
+   }
+  }
+  if(!groqOk){
+   if(mode==='groq'){
+    throw new Error('Groq quota reached for today.');
+   }
+   replyText=await callGeminiBrain(recentHist,text,msg);
+  }
+ }
+
+ replyText=replyText.trim()||('I checked your memory: '+buildMemorySummary());
+ setMsg(msg,replyText);
+ history.push({role:'user',content:text},{role:'assistant',content:replyText});
+ history=history.slice(-20);
  saveChatHistory();
- return full;
+ return replyText;
 }
 
 function ensureAudio(){
@@ -1388,7 +1594,7 @@ async function playBlob(blob,msg,gen){
   await new Promise(res=>{a.onended=res;a.onerror=res;a.onpause=res});
  }catch(e){
   notifyVoiceFallbackQuietly(e.message||'Audio playback failed');
-  await speakFallbackSynth(blob.size?'':'',msg,gen);
+  await speakFallbackSynth('',msg,gen);
  }finally{
   if(currentAudio===a)currentAudio=null;
   orb.classList.remove('talking');if(msg)msg.classList.remove('speaking');
@@ -1402,6 +1608,7 @@ async function send(){
  cancelVoiceQueue();
  addMsg(text,'me');
  history.push({role:'user',content:text});
+ history=history.slice(-20);
  saveChatHistory();
  if(await tryHandleCommand(text)){busy=false;return}
  const wait=addMsg('Thinking...','ai');
@@ -1410,10 +1617,17 @@ async function send(){
   await askAIStream(text,wait);
  }
  catch(e){
-  setMsg(wait,'Error: '+e.message);
-  enqueueVoiceText('Error.',wait,{resetQueue:true});
+  const friendly=modeFriendlyError(e);
+  setMsg(wait,friendly);
+  enqueueVoiceText(friendly,wait,{resetQueue:true});
  }
  busy=false;
+}
+function modeFriendlyError(e){
+ const m=(e&&e.message)||'';
+ if(m.includes('Groq quota'))return 'All 3 Groq models hit their daily limit. Add a Gemini key in Settings for Auto fallback.';
+ if(m.includes('Gemini key missing'))return 'Groq is unavailable and no Gemini key is saved in Settings.';
+ return 'Brain unavailable right now. Try again in a moment.';
 }
 async function listen(){
  if(nativeApp()){const allowed=await requestJavisPermission('microphone');if(!allowed)return}
@@ -1530,6 +1744,7 @@ async function uploadClone(blob){
  }catch(e){setMsg(m,'Clone failed: '+e.message)}
 }
 refreshButtons();
+setHeaderBadge(getBrainMode()==='gemini'?'Gemini':'Groq 20b');
 nativeReady();
 restoreChatHistory();
 rearmSavedReminders();
